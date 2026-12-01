@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>雪王选址巅峰对决 · 拳皇风双人地理擂台（人口与人种）</title>
+  <meta name="description" content="人教版七年级上册地理《人口与人种》课堂弹簧环节：5/8/10/15/20固定题量、自适应血条、拳皇击打舞台、3豆必杀技与小王老师双错吐槽惩戒。" />
+  <style>
+    /* =========================================================================
+       Design System — 明亮高对比度教室大屏 + 拳皇街机格斗质感
+       暖象牙白画布 + 藏青蓝(蓝队) + 雪王红(红队) + 能量金(必杀/豆) + 茶绿(正确)
+    ========================================================================= */
+    :root {
+      --bg-canvas: #FFFDFB;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-main: #1E293B;
+      --text-sub: #64748B;
+      --text-muted: #94A3B8;
+
+      /* 蓝队 (左) */
+      --p1-main: #1E3A8A;
+      --p1-bright: #2563EB;
+      --p1-cyan: #0EA5E9;
+      --p1-soft: #EFF6FF;
+      --p1-border: #BFDBFE;
+
+      /* 红队 (右) */
+      --p2-main: #E11D48;
+      --p2-bright: #F43F5E;
+      --p2-orange: #F97316;
+      --p2-soft: #FFF1F2;
+      --p2-border: #FECDD3;
+
+      /* 状态色 */
+      --ok: #15803D;
+      --ok-soft: #DCFCE7;
+      --ok-border: #86EFAC;
+      --err: #DC2626;
+      --err-soft: #FEE2E2;
+      --gold: #D97706;
+      --gold-bright: #FBBF24;
+      --gold-soft: #FEF3C7;
+      --gold-border: #FCD34D;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --font-sans: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(55% 65% at 10% 85%, rgba(30, 58, 138, 0.06), transparent 65%),
+        radial-gradient(55% 65% at 90% 85%, rgba(225, 29, 72, 0.065), transparent 65%),
+        radial-gradient(50% 45% at 50% 0%, rgba(217, 119, 6, 0.05), transparent 65%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenIn 0.26s ease-out;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--p1-bright);
+      outline-offset: 2px;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.active-pill {
+      color: var(--p1-main);
+      border-color: var(--p1-border);
+      background: var(--p1-soft);
+    }
+
+    /* =========================================================================
+       SCREEN 1: 赛前准备台 (LOBBY)
+    ========================================================================= */
+    #screen-lobby {
+      padding: clamp(12px, 2vh, 24px) clamp(18px, 3vw, 42px);
+      justify-content: space-between;
+      align-items: center;
+      overflow-y: auto;
+    }
+
+    .lobby-topbar {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .course-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .course-tag strong { color: var(--p1-main); }
+
+    .lobby-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lobby-main {
+      width: 100%;
+      max-width: 1180px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(12px, 1.8vh, 20px);
+      padding: 6px 0;
+    }
+
+    .lobby-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2vw, 24px);
+    }
+
+    .mascot-frame {
+      width: clamp(74px, 8.8vh, 98px);
+      height: clamp(74px, 8.8vh, 98px);
+      border-radius: 24px;
+      background: #FFF9F0;
+      border: 3px solid var(--gold-border);
+      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.16);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(26px, 3.4vw, 42px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .hero-copy h1 span { color: var(--p2-main); }
+
+    .hero-sub {
+      margin-top: 5px;
+      font-size: clamp(13px, 1.25vw, 16.5px);
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(14px, 1.9vh, 22px) clamp(16px, 2.2vw, 26px);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(15px, 1.35vw, 19px);
+      font-weight: 800;
+    }
+
+    .fixed-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .count-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(10px, 1.2vw, 15px);
+    }
+
+    .count-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: clamp(12px, 1.8vh, 18px) 8px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+
+    .count-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--p2-border);
+      background: #FFF9FA;
+    }
+
+    .count-card.selected {
+      background: var(--p2-soft);
+      border-color: var(--p2-main);
+      box-shadow: 0 10px 22px rgba(225, 29, 72, 0.15);
+      transform: translateY(-3px);
+    }
+
+    .count-card.selected::after {
+      content: "✓ 已选";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--p2-main);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .count-num {
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--p1-main);
+    }
+
+    .count-card.selected .count-num { color: var(--p2-main); }
+    .count-unit { font-size: 14px; font-weight: 700; margin-left: 2px; }
+    .count-tier { font-size: 14px; font-weight: 800; margin-top: 1px; }
+
+    .count-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .count-hp {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .count-time {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .preset-summary {
+      margin-top: 12px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .preset-summary strong { color: var(--text-main); }
+
+    .preview-link {
+      background: transparent;
+      color: var(--p1-bright);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* 战斗规则速览条 */
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .rule-pill {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--text-sub);
+    }
+
+    .rule-pill strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .config-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: clamp(12px, 1.6vw, 20px);
+    }
+
+    .players-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+    }
+
+    .player-input-wrap.p1 { border-color: var(--p1-border); background: var(--p1-soft); }
+    .player-input-wrap.p2 { border-color: var(--p2-border); background: var(--p2-soft); }
+
+    .team-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .p1 .team-dot { background: var(--p1-main); }
+    .p2 .team-dot { background: var(--p2-main); }
+
+    .player-input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .vs-mini {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--text-main);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .options-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group { display: flex; align-items: center; gap: 6px; }
+    .seg-label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+    .seg-pills { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-soft); border: 1.5px solid var(--border); }
+    .seg-btn { padding: 5px 10px; border-radius: 7px; background: transparent; color: var(--text-sub); font-size: 12.5px; font-weight: 700; transition: all 0.14s ease; }
+    .seg-btn.active { background: var(--p1-main); color: #FFFFFF; }
+
+    .start-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-start {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: min(410px, 90vw);
+      height: clamp(50px, 6.6vh, 60px);
+      padding: 0 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
+      color: #FFFFFF;
+      font-size: clamp(19px, 1.8vw, 23px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.30);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(225, 29, 72, 0.38);
+    }
+
+    .lobby-hint { font-size: 12.5px; color: var(--text-sub); text-align: center; }
+
+    /* =========================================================================
+       SCREEN 2: 四层拳皇格斗对战台 (BATTLE ARENA)
+       Layer 1 (顶部KOF血条气豆) -> Layer 2 (上方全班可见题干+2x2选项)
+       -> Layer 3 (中央拳皇击打舞台) -> Layer 4 (底部两列单横排 ABCD)
+    ========================================================================= */
+    #screen-battle {
+      padding: clamp(8px, 1.1vh, 12px) clamp(12px, 1.6vw, 22px);
+      gap: clamp(6px, 0.95vh, 10px);
+      overflow: hidden;
+    }
+
+    /* ---------- LAYER 1: 顶部 KOF 格斗 HUD ---------- */
+    .kof-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: clamp(10px, 1.4vw, 18px);
+      flex-shrink: 0;
+    }
+
+    .fighter-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .fighter-hud.p1 {
+      border-color: var(--p1-border);
+      background: linear-gradient(90deg, #EFF6FF 0%, #FFFFFF 45%);
+    }
+
+    .fighter-hud.p2 {
+      border-color: var(--p2-border);
+      background: linear-gradient(270deg, #FFF1F2 0%, #FFFFFF 45%);
+    }
+
+    .fhud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fighter-hud.p2 .fhud-top { flex-direction: row-reverse; }
+
+    .fhud-id {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .fighter-hud.p2 .fhud-id { flex-direction: row-reverse; }
+
+    .team-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .p1 .team-badge { background: var(--p1-main); }
+    .p2 .team-badge { background: var(--p2-main); }
+
+    .fhud-name {
+      font-size: clamp(14px, 1.25vw, 18px);
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+
+    .hp-num-badge {
+      font-size: clamp(14px, 1.25vw, 17px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .p1 .hp-num-badge { color: var(--p1-main); }
+    .p2 .hp-num-badge { color: var(--p2-main); }
+
+    /* 真·拳皇双层血条（底层亮黄延迟残血拖尾 + 顶层主血条） */
+    .hp-bar-outer {
+      position: relative;
+      height: clamp(16px, 2.2vh, 22px);
+      border-radius: 999px;
+      background: #1E293B;
+      border: 2px solid #0F172A;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .hp-bar-outer.shake-bar {
+      animation: barShake 0.34s ease;
+    }
+
+    @keyframes barShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    /* KOF 经典：双方血条都向中央 KO 计分方向收拢 */
+    .hp-trail, .hp-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+    }
+
+    .p1 .hp-trail, .p1 .hp-fill { right: 0; }
+    .p2 .hp-trail, .p2 .hp-fill { left: 0; }
+
+    .hp-trail {
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+    }
+
+    .p1 .hp-fill {
+      background: linear-gradient(90deg, #38BDF8 0%, #2563EB 55%, #1D4ED8 100%);
+      transition: width 0.16s ease-out;
+    }
+
+    .p2 .hp-fill {
+      background: linear-gradient(270deg, #FB7185 0%, #E11D48 55%, #BE123C 100%);
+      transition: width 0.16s ease-out;
+    }
+
+    .hp-fill.hp-mid {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%) !important;
+    }
+
+    .hp-fill.hp-low {
+      background: linear-gradient(180deg, #F87171 0%, #B91C1C 100%) !important;
+      animation: hpDangerPulse 0.6s ease-in-out infinite;
+    }
+
+    @keyframes hpDangerPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.3); }
+    }
+
+    /* 血条高光条纹 */
+    .hp-bar-outer::after {
+      content: "";
+      position: absolute;
+      inset: 1px 4px auto 4px;
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    /* 3 颗能量豆槽 */
+    .beans-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fighter-hud.p2 .beans-row { flex-direction: row-reverse; }
+
+    .beans-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fighter-hud.p2 .beans-cluster { flex-direction: row-reverse; }
+
+    .beans-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .bean-orb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      border: 2px solid #CBD5E1;
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bean-orb.filled {
+      background: radial-gradient(circle at 35% 32%, #FEF08A, #F59E0B 65%, #B45309 100%);
+      border-color: #B45309;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+      transform: scale(1.12);
+    }
+
+    .bean-orb.filled::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      width: 5px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+    }
+
+    .bean-status {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .bean-status.ready {
+      color: #FFFFFF;
+      background: linear-gradient(90deg, #F59E0B, #E11D48);
+      padding: 1px 8px;
+      border-radius: 999px;
+      animation: readyPulse 0.7s ease-in-out infinite;
+    }
+
+    @keyframes readyPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* 中央回合 & 计时 & 控场 */
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .round-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-pill {
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: clamp(13px, 1.15vw, 16px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .kof-timer {
+      min-width: 62px;
+      text-align: center;
+      padding: 4px 11px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 2px solid var(--gold);
+      color: #92400E;
+      font-size: clamp(16px, 1.4vw, 20px);
+      font-weight: 900;
+    }
+
+    .kof-timer.urgent {
+      background: var(--err-soft);
+      border-color: var(--err);
+      color: var(--err);
+      animation: timerPulse 0.55s ease-in-out infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover { color: var(--text-main); border-color: var(--border-strong); background: var(--surface-soft); }
+    .mini-btn.active { background: var(--p1-soft); color: var(--p1-main); border-color: var(--p1-border); }
+    .mini-btn.finish { background: var(--p2-soft); color: var(--p2-main); border-color: var(--p2-border); }
+
+    /* ---------- LAYER 2: 上方题目 + 全班无遮挡 2x2 选项展示区 ---------- */
+    .question-board {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(10px, 1.3vh, 14px) clamp(16px, 2vw, 24px);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .timer-bar-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #F1F5F9;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--p1-bright), var(--p2-main));
+      transition: width 0.1s linear;
+    }
+
+    .timer-bar-fill.urgent { background: var(--err); }
+
+    .q-header-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: clamp(7px, 1vh, 10px);
+    }
+
+    .q-round-tag {
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .q-stem {
+      font-size: clamp(17px, 1.85vw, 26px);
+      font-weight: 900;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .q-stem .hl { color: var(--p2-main); padding: 0 2px; }
+
+    /* 全班可见的 2x2 大字选项区（位于高处，不被台上同学挡住！） */
+    .display-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(6px, 0.8vh, 9px) clamp(10px, 1.2vw, 16px);
+    }
+
+    .disp-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(6px, 0.85vh, 10px) 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .disp-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #E2E8F0;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .disp-text {
+      font-size: clamp(14.5px, 1.38vw, 19.5px);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+      flex: 1;
+    }
+
+    .disp-picks {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pick-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+
+    .pick-chip.c1 { background: var(--p1-main); }
+    .pick-chip.c2 { background: var(--p2-main); }
+
+    .disp-opt.is-correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.16);
+    }
+
+    .disp-opt.is-correct .disp-letter {
+      background: var(--ok);
+      color: #FFFFFF;
+    }
+
+    .disp-opt.is-wrong-pick {
+      background: var(--err-soft);
+      border-color: #FCA5A5;
+    }
+
+    .disp-opt.is-dim { opacity: 0.48; }
+
+    /* 紧凑单行揭晓解析 + 下一题控制条 */
+    .explain-strip {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: #F0FDF4;
+      border: 1.5px solid var(--ok-border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: explainSlide 0.2s ease-out;
+    }
+
+    .explain-strip.show { display: flex; }
+
+    @keyframes explainSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .explain-text {
+      font-size: clamp(13px, 1.15vw, 15.5px);
+      font-weight: 700;
+      color: #14532D;
+      flex: 1;
+      line-height: 1.3;
+    }
+
+    .explain-text strong { color: var(--ok); font-weight: 900; }
+
+    .explain-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-next {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--ok);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.24);
+    }
+
+    .btn-next:hover { background: #166534; }
+
+    /* ---------- LAYER 3: 中央拳皇 2D 格斗击打舞台 ---------- */
+    .kof-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: var(--radius-lg);
+      border: 2px solid #CBD5E1;
+      overflow: hidden;
+      box-shadow: inset 0 0 36px rgba(15, 23, 42, 0.08), var(--shadow-card);
+      background:
+        radial-gradient(60% 80% at 50% 15%, #FFFBEB 0%, #EFF6FF 55%, #E0F2FE 100%);
+    }
+
+    .kof-stage.shake-light { animation: stageShakeLight 0.34s ease; }
+    .kof-stage.shake-heavy { animation: stageShakeHeavy 0.55s ease; }
+
+    @keyframes stageShakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 2px); }
+      45% { transform: translate(7px, -3px); }
+      70% { transform: translate(-4px, 2px); }
+    }
+
+    @keyframes stageShakeHeavy {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-12px, 5px); }
+      30% { transform: translate(12px, -6px); }
+      45% { transform: translate(-10px, -4px); }
+      60% { transform: translate(10px, 5px); }
+      75% { transform: translate(-6px, 2px); }
+    }
+
+    /* 地理格斗舞台背景装饰（淡淡世界经纬地球+格斗擂台地板） */
+    .stage-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .stage-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 29%;
+      background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 55%, #CBD5E1 100%);
+      border-top: 3px solid #94A3B8;
+    }
+
+    .stage-floor::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 74px,
+        rgba(15, 23, 42, 0.05) 74px,
+        rgba(15, 23, 42, 0.05) 76px
+      );
+      transform: perspective(260px) rotateX(32deg);
+      transform-origin: top center;
+    }
+
+    /* 角色脚底阴影 */
+    .fighter-shadow {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72%;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(15, 23, 42, 0.30) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    /* 左右两位雪王格斗角色容器 */
+    .fighter-actor {
+      position: absolute;
+      bottom: 10%;
+      height: 62%;
+      aspect-ratio: 1 / 1;
+      z-index: 4;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+      will-change: transform;
+    }
+
+    #actor-p1 { left: 11%; }
+    #actor-p2 { right: 11%; }
+
+    .fighter-actor svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    /* 角色骨骼呼吸待机动画 */
+    .fighter-actor.idle .sk-body-group {
+      transform-origin: 100px 165px;
+      animation: skIdleBob 1.7s ease-in-out infinite;
+    }
+
+    .fighter-actor.idle .sk-cape {
+      transform-origin: 100px 108px;
+      animation: capeFlutter 2.1s ease-in-out infinite;
+    }
+
+    .fighter-actor.idle .sk-weapon-arm {
+      transform-origin: 132px 116px;
+      animation: armBob 1.7s ease-in-out infinite;
+    }
+
+    @keyframes skIdleBob {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-5px) scaleY(1.02); }
+    }
+
+    @keyframes capeFlutter {
+      0%, 100% { transform: skewX(0deg) scaleX(1); }
+      50% { transform: skewX(-4deg) scaleX(1.04); }
+    }
+
+    @keyframes armBob {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-6deg); }
+    }
+
+    /* 攻击冲刺 & 挥击 */
+    #actor-p1.dash-attack {
+      transform: translateX(32vw) scale(1.06);
+      z-index: 9;
+    }
+
+    #actor-p2.dash-attack {
+      transform: translateX(-32vw) scale(1.06);
+      z-index: 9;
+    }
+
+    .fighter-actor.dash-attack .sk-weapon-arm {
+      transform-origin: 132px 116px;
+      animation: weaponSwing 0.36s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes weaponSwing {
+      0% { transform: rotate(-38deg); }
+      55% { transform: rotate(52deg) scale(1.1); }
+      100% { transform: rotate(12deg); }
+    }
+
+    /* CLASH 中央对拳弹刀 */
+    #actor-p1.dash-clash {
+      transform: translateX(22vw) scale(1.05);
+      z-index: 9;
+    }
+
+    #actor-p2.dash-clash {
+      transform: translateX(-22vw) scale(1.05);
+      z-index: 9;
+    }
+
+    /* 受击闪白击退 */
+    #actor-p1.hit-recoil {
+      transform: translateX(-34px) rotate(-11deg);
+      filter: brightness(2.1) contrast(1.2);
+    }
+
+    #actor-p2.hit-recoil {
+      transform: translateX(34px) rotate(11deg);
+      filter: brightness(2.1) contrast(1.2);
+    }
+
+    /* 重击击飞（必杀命中） */
+    #actor-p1.hit-heavy {
+      transform: translateX(-56px) translateY(-16px) rotate(-18deg);
+      filter: brightness(2.4) saturate(1.4);
+    }
+
+    #actor-p2.hit-heavy {
+      transform: translateX(56px) translateY(-16px) rotate(18deg);
+      filter: brightness(2.4) saturate(1.4);
+    }
+
+    /* KO 倒地 & 胜利欢呼 */
+    #actor-p1.state-ko {
+      transform: translateX(-20px) translateY(16px) rotate(-78deg);
+      filter: grayscale(0.45);
+    }
+
+    #actor-p2.state-ko {
+      transform: translateX(20px) translateY(16px) rotate(78deg);
+      filter: grayscale(0.45);
+    }
+
+    .fighter-actor.state-victory .sk-body-group {
+      animation: victoryHop 0.6s ease-in-out infinite;
+    }
+
+    @keyframes victoryHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    /* 表情切换（常态 / 受击 / KO） */
+    .face-hit, .face-ko { display: none; }
+    .fighter-actor.hit-recoil .face-normal,
+    .fighter-actor.hit-heavy .face-normal { display: none; }
+    .fighter-actor.hit-recoil .face-hit,
+    .fighter-actor.hit-heavy .face-hit { display: inline; }
+    .fighter-actor.state-ko .face-normal { display: none; }
+    .fighter-actor.state-ko .face-ko { display: inline; }
+
+    /* ---------- 170cm 高挑黑风衣长发戴眼镜「小王地理老师」空降中央 ---------- */
+    .teacher-actor {
+      position: absolute;
+      left: 50%;
+      bottom: 5%;
+      height: 74%; /* 明显高于 62% 的圆滚滚雪王，还原 170cm 高挑匀称身姿，且头顶留出气泡空间 */
+      aspect-ratio: 170 / 260;
+      transform: translate(-50%, -140%) scale(0.86);
+      opacity: 0;
+      z-index: 12;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .teacher-actor.show {
+      transform: translate(-50%, 0%) scale(1);
+      opacity: 1;
+    }
+
+    .teacher-actor svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .teacher-actor.show .coat-hem {
+      transform-origin: 85px 150px;
+      animation: coatSweep 0.65s ease-out;
+    }
+
+    .teacher-actor.whip-attack .pointer-arm {
+      transform-origin: 104px 104px;
+      animation: teacherWhip 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes coatSweep {
+      0% { transform: scaleX(1.16) skewX(-5deg); }
+      50% { transform: scaleX(1.06) skewX(3deg); }
+      100% { transform: scaleX(1) skewX(0deg); }
+    }
+
+    @keyframes teacherWhip {
+      0% { transform: rotate(-32deg); }
+      50% { transform: rotate(36deg); }
+      100% { transform: rotate(8deg); }
+    }
+
+    /* 老师专属地理吐槽漫画气泡（位于头顶上方，绝不遮挡人物与眼镜！） */
+    .roast-bubble {
+      position: absolute;
+      top: 2.5%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      z-index: 16;
+      max-width: min(80%, 680px);
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: #18181B;
+      color: #FEF08A;
+      border: 2.5px solid #FBBF24;
+      font-size: clamp(14px, 1.42vw, 19px);
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .roast-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0 10px;
+      border-style: solid;
+      border-color: #FBBF24 transparent transparent transparent;
+    }
+
+    .roast-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .roast-speaker {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #FBBF24;
+      color: #18181B;
+      font-size: 12px;
+      font-weight: 900;
+      vertical-align: middle;
+    }
+
+    /* 特效图层（冲击波 / 弹刀火花 / 老师双波 / 伤害飘字 / 必杀特写 / KO 印章） */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      overflow: hidden;
+    }
+
+    .dmg-pop {
+      position: absolute;
+      top: 26%;
+      font-size: clamp(32px, 3.8vw, 52px);
+      font-weight: 900;
+      font-style: italic;
+      color: #EF4444;
+      text-shadow: 0 3px 0 #FFFFFF, 0 -2px 0 #FFFFFF, 3px 0 0 #FFFFFF, -3px 0 0 #FFFFFF, 0 8px 18px rgba(0,0,0,0.35);
+      opacity: 0;
+      white-space: nowrap;
+      z-index: 18;
+    }
+
+    .dmg-pop.left { left: 17%; }
+    .dmg-pop.right { right: 17%; }
+
+    .dmg-pop.show-normal {
+      animation: dmgFloat 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .dmg-pop.show-ult {
+      font-size: clamp(44px, 5vw, 68px);
+      color: #FBBF24;
+      text-shadow: 0 4px 0 #991B1B, 0 -2px 0 #991B1B, 4px 0 0 #991B1B, -4px 0 0 #991B1B, 0 12px 24px rgba(153,27,27,0.55);
+      animation: dmgFloatUlt 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes dmgFloat {
+      0% { opacity: 0; transform: translateY(20px) scale(0.6); }
+      18% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+      75% { opacity: 1; transform: translateY(-22px) scale(1); }
+      100% { opacity: 0; transform: translateY(-42px) scale(0.92); }
+    }
+
+    @keyframes dmgFloatUlt {
+      0% { opacity: 0; transform: translateY(26px) scale(0.5) rotate(-6deg); }
+      16% { opacity: 1; transform: translateY(-8px) scale(1.25) rotate(2deg); }
+      78% { opacity: 1; transform: translateY(-26px) scale(1.06) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(-50px) scale(0.95); }
+    }
+
+    /* 击中火花爆炸 */
+    .hit-spark {
+      position: absolute;
+      top: 46%;
+      width: 110px;
+      height: 110px;
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+    }
+
+    .hit-spark.left { left: 22%; }
+    .hit-spark.right { left: 78%; }
+    .hit-spark.center { left: 50%; width: 150px; height: 150px; }
+
+    .hit-spark.burst {
+      animation: sparkPop 0.42s ease-out forwards;
+    }
+
+    @keyframes sparkPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.25) rotate(0deg); }
+      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(25deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55) rotate(45deg); }
+    }
+
+    /* 老师双侧金光冲击波 */
+    .dual-wave {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      width: 40px;
+      height: 14px;
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, #FBBF24, #FEF08A, #FFFFFF, #FEF08A, #FBBF24);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.95);
+      opacity: 0;
+    }
+
+    .dual-wave.fire {
+      animation: dualWaveBlast 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes dualWaveBlast {
+      0% { opacity: 0.95; width: 40px; height: 22px; }
+      55% { opacity: 1; width: 76%; height: 12px; }
+      100% { opacity: 0; width: 88%; height: 4px; }
+    }
+
+    /* 战况大字播报横幅（先手抢攻 / CLASH 弹刀 / 攒豆+1） */
+    .callout-banner {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.7);
+      padding: 6px 22px;
+      border-radius: 999px;
+      font-size: clamp(16px, 1.7vw, 23px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #FFFFFF;
+      opacity: 0;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      z-index: 17;
+    }
+
+    .callout-banner.show {
+      animation: calloutPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .callout-banner.blue { background: linear-gradient(90deg, #1E3A8A, #2563EB); }
+    .callout-banner.red { background: linear-gradient(90deg, #BE123C, #E11D48); }
+    .callout-banner.clash {
+      background: linear-gradient(90deg, #1E3A8A 0%, #D97706 50%, #E11D48 100%);
+      border: 2px solid #FEF08A;
+      font-size: clamp(20px, 2.2vw, 30px);
+      padding: 8px 28px;
+    }
+
+    @keyframes calloutPop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.65); }
+      18% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+      78% { opacity: 1; transform: translateX(-50%) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) scale(0.95); }
+    }
+
+    /* KOF 经典必杀技黑底斜切特写横幅 */
+    .ult-cutin {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.72);
+      pointer-events: none;
+    }
+
+    .ult-cutin.active {
+      display: flex;
+      animation: cutinBg 0.78s ease-out forwards;
+    }
+
+    @keyframes cutinBg {
+      0% { opacity: 0; }
+      14% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .ult-stripe {
+      width: 110%;
+      padding: clamp(14px, 2.4vh, 26px) 24px;
+      transform: rotate(-3deg) scaleX(0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      color: #FFFFFF;
+      border-top: 4px solid #FEF08A;
+      border-bottom: 4px solid #FEF08A;
+      box-shadow: 0 0 42px rgba(251, 191, 36, 0.55);
+      animation: stripeSlam 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .ult-cutin.blue .ult-stripe {
+      background: linear-gradient(90deg, #0F172A 0%, #1E3A8A 30%, #0284C7 65%, #0F172A 100%);
+    }
+
+    .ult-cutin.red .ult-stripe {
+      background: linear-gradient(90deg, #0F172A 0%, #9F1239 30%, #E11D48 65%, #0F172A 100%);
+    }
+
+    @keyframes stripeSlam {
+      0% { transform: rotate(-3deg) translateX(-40%) scaleY(0.4); opacity: 0; }
+      18% { transform: rotate(-3deg) translateX(0) scaleY(1.06); opacity: 1; }
+      82% { transform: rotate(-3deg) translateX(0) scaleY(1); opacity: 1; }
+      100% { transform: rotate(-3deg) translateX(35%) scaleY(0.85); opacity: 0; }
+    }
+
+    .ult-badge {
+      padding: 4px 14px;
+      border-radius: 6px;
+      background: #FBBF24;
+      color: #0F172A;
+      font-size: clamp(14px, 1.4vw, 18px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .ult-name {
+      font-size: clamp(26px, 3.2vw, 44px);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.05em;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 必杀光束连击 */
+    .ult-beam {
+      position: absolute;
+      top: 48%;
+      height: 54px;
+      border-radius: 999px;
+      transform: translateY(-50%) scaleX(0);
+      opacity: 0;
+      z-index: 15;
+    }
+
+    .ult-beam.from-left {
+      left: 22%;
+      width: 62%;
+      transform-origin: left center;
+      background: linear-gradient(90deg, #38BDF8, #EFF6FF, #2563EB);
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.95);
+    }
+
+    .ult-beam.from-right {
+      right: 22%;
+      width: 62%;
+      transform-origin: right center;
+      background: linear-gradient(270deg, #FB7185, #FFF1F2, #F59E0B);
+      box-shadow: 0 0 36px rgba(244, 63, 94, 0.95);
+    }
+
+    .ult-beam.fire {
+      animation: beamBlast 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes beamBlast {
+      0% { opacity: 1; transform: translateY(-50%) scaleX(0.05) scaleY(1.2); }
+      35% { opacity: 1; transform: translateY(-50%) scaleX(1.04) scaleY(1.35); }
+      75% { opacity: 0.95; transform: translateY(-50%) scaleX(1) scaleY(0.85); }
+      100% { opacity: 0; transform: translateY(-50%) scaleX(1) scaleY(0.15); }
+    }
+
+    /* K.O. 终结印章 */
+    .ko-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .ko-overlay.show {
+      display: flex;
+    }
+
+    .ko-stamp {
+      font-size: clamp(68px, 9vw, 128px);
+      font-weight: 900;
+      font-style: italic;
+      color: #FBBF24;
+      letter-spacing: 0.08em;
+      text-shadow: 0 6px 0 #991B1B, 0 -3px 0 #991B1B, 6px 0 0 #991B1B, -6px 0 0 #991B1B, 0 18px 40px rgba(0,0,0,0.6);
+      animation: koSlam 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes koSlam {
+      0% { transform: scale(2.4) rotate(-10deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+
+    /* ---------- LAYER 4: 底部台上选手两列单横排 ABCD 作答条 ---------- */
+    .bottom-pads {
+      display: grid;
+      grid-template-columns: 1fr 16px 1fr;
+      align-items: stretch;
+      flex-shrink: 0;
+      height: clamp(76px, 12.2vh, 102px);
+    }
+
+    .pad-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .pad-col.p1 { border-color: var(--p1-border); background: linear-gradient(180deg, #F8FAFF, #FFFFFF); }
+    .pad-col.p2 { border-color: var(--p2-border); background: linear-gradient(180deg, #FFF8F9, #FFFFFF); }
+
+    .pad-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .p1 .pad-label { color: var(--p1-main); }
+    .p2 .pad-label { color: var(--p2-main); }
+    .pad-keys { color: var(--text-muted); font-weight: 600; }
+
+    .pad-status {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 11.5px;
+    }
+
+    .pad-status.locked { background: var(--gold-soft); color: var(--gold); }
+    .pad-status.ok { background: var(--ok-soft); color: var(--ok); }
+    .pad-status.err { background: var(--err-soft); color: var(--err); }
+
+    .pad-btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(6px, 0.8vw, 10px);
+      flex: 1;
+    }
+
+    .pad-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 900;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .p1 .pad-btn { color: var(--p1-main); border-color: var(--p1-border); background: #EFF6FF; }
+    .p2 .pad-btn { color: var(--p2-main); border-color: var(--p2-border); background: #FFF1F2; }
+
+    .p1 .pad-btn:hover:not(:disabled) { background: var(--p1-main); color: #FFFFFF; transform: translateY(-2px); }
+    .p2 .pad-btn:hover:not(:disabled) { background: var(--p2-main); color: #FFFFFF; transform: translateY(-2px); }
+    .pad-btn:active:not(:disabled) { transform: scale(0.94); }
+    .pad-btn:disabled { cursor: default; }
+
+    .pad-btn.is-correct {
+      background: var(--ok) !important;
+      border-color: var(--ok) !important;
+      color: #FFFFFF !important;
+    }
+
+    .pad-btn.is-wrong {
+      background: var(--err) !important;
+      border-color: var(--err) !important;
+      color: #FFFFFF !important;
+    }
+
+    .pad-btn.is-dim { opacity: 0.38; }
+
+    /* 底部小防偷看遮罩 */
+    .pad-veil {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 253, 251, 0.90);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 6;
+      font-size: clamp(14px, 1.3vw, 18px);
+      font-weight: 900;
+    }
+
+    .pad-veil.show { display: flex; }
+    .p1 .pad-veil { color: var(--p1-main); }
+    .p2 .pad-veil { color: var(--p2-main); }
+
+    /* =========================================================================
+       SCREEN 3: 雪王认可奖颁奖台 (RESULT)
+    ========================================================================= */
+    #screen-result {
+      position: relative;
+      padding: clamp(14px, 2vh, 24px) clamp(20px, 3vw, 44px);
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+
+    .result-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.7vh, 18px);
+    }
+
+    .winner-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: clamp(12px, 1.8vh, 20px) 24px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFF5F5 100%);
+      border: 2px solid var(--gold-border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .winner-copy { display: flex; flex-direction: column; gap: 3px; }
+    .winner-eyebrow { font-size: 13.5px; font-weight: 900; color: var(--gold); letter-spacing: 0.06em; }
+    .winner-title { font-size: clamp(24px, 3vw, 38px); font-weight: 900; line-height: 1.15; }
+    .winner-sub { font-size: 14px; font-weight: 600; color: var(--text-sub); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 1.8vw, 22px);
+    }
+
+    .stat-card {
+      position: relative;
+      padding: 16px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-card.p1 { border-color: var(--p1-border); }
+    .stat-card.p2 { border-color: var(--p2-border); }
+    .stat-card.champion { border-color: var(--gold); box-shadow: 0 12px 28px rgba(217, 119, 6, 0.16); }
+
+    .champ-ribbon {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .stat-card.champion .champ-ribbon { display: inline-block; }
+    .stat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .stat-player-name { font-size: 20px; font-weight: 900; }
+    .stat-big-hp { font-size: clamp(34px, 3.8vw, 48px); font-weight: 900; line-height: 1; margin-bottom: 12px; }
+    .p1 .stat-big-hp { color: var(--p1-main); }
+    .p2 .stat-big-hp { color: var(--p2-main); }
+
+    .stat-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-item { display: flex; flex-direction: column; gap: 2px; }
+    .metric-val { font-size: 17px; font-weight: 800; }
+    .metric-lbl { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+
+    .review-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .review-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .review-head h3 { font-size: 15.5px; font-weight: 800; }
+    .review-list { max-height: clamp(140px, 24vh, 220px); overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
+    .review-item { padding: 9px 13px; border-radius: var(--radius-sm); background: var(--surface-soft); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.4; }
+    .review-q-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 700; }
+    .miss-tags { display: inline-flex; gap: 5px; flex-shrink: 0; }
+    .miss-tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .miss-tag.m1 { background: var(--p1-soft); color: var(--p1-main); }
+    .miss-tag.m2 { background: var(--p2-soft); color: var(--p2-main); }
+    .review-ans { margin-top: 3px; color: var(--ok); font-weight: 800; font-size: 13px; }
+    .review-exp { color: var(--text-sub); font-size: 12.5px; margin-top: 2px; }
+
+    .result-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-primary-lg { height: 48px; padding: 0 28px; border-radius: 999px; background: var(--p2-main); color: #FFFFFF; font-size: 16px; font-weight: 800; box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25); }
+    .btn-secondary-lg { height: 48px; padding: 0 24px; border-radius: 999px; background: var(--surface); border: 2px solid var(--p1-border); color: var(--p1-main); font-size: 16px; font-weight: 800; }
+
+    /* =========================================================================
+       弹窗（固定题单预览 / 暂停 / 提前结算）
+    ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.50);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; animation: screenIn 0.16s ease-out; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 880px;
+      max-height: 86vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-box.compact { max-width: 440px; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-header h2 { font-size: 18px; font-weight: 800; }
+    .modal-body { padding: 14px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-tabs { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .tab-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn { padding: 5px 13px; border-radius: 999px; background: var(--surface-soft); border: 1.5px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text-sub); }
+    .tab-btn.active { background: var(--p2-main); border-color: var(--p2-main); color: #FFFFFF; }
+    .preview-item { padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-soft); }
+    .preview-q-title { font-size: 14.5px; font-weight: 800; margin-bottom: 6px; }
+    .preview-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; color: var(--text-sub); }
+    .preview-opts .correct-opt { color: var(--ok); font-weight: 800; }
+    .preview-exp { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--ok); font-weight: 600; }
+    .preview-roast { margin-top: 3px; font-size: 12px; color: #92400E; font-weight: 700; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+    .pause-banner { text-align: center; padding: 26px 24px; }
+    .pause-banner h3 { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+    .pause-banner p { color: var(--text-sub); font-size: 14.5px; margin-bottom: 18px; }
+
+    @media (max-width: 900px) {
+      .count-grid { grid-template-columns: repeat(3, 1fr); }
+      .rules-strip { grid-template-columns: 1fr 1fr; }
+      .config-row { grid-template-columns: 1fr; }
+      .display-options { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SCREEN 1: 赛前选题台 ==================== -->
+    <section id="screen-lobby" class="screen active" aria-label="赛前选题界面">
+      <div class="lobby-topbar">
+        <div class="course-tag">
+          <span>人教版七年级上册 · 地理</span>
+          <span>｜</span>
+          <strong>《人口与人种》拳皇风双人擂台</strong>
+        </div>
+        <div class="lobby-tools">
+          <button id="btn-lobby-preview" class="tool-btn" type="button">📋 预览固定题单与吐槽词</button>
+          <button id="btn-lobby-sound" class="tool-btn active-pill" type="button">🔊 音效：开</button>
+          <button id="btn-lobby-fs" class="tool-btn" type="button">⛶ 全屏</button>
+        </div>
+      </div>
+
+      <div class="lobby-main">
+        <div class="lobby-hero">
+          <div class="mascot-frame" aria-hidden="true">
+            <img src="data:image/jpeg;base64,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" alt="雪王选址调研员" />
+          </div>
+          <div class="hero-copy">
+            <h1>雪王选址<span>巅峰对决</span></h1>
+            <p class="hero-sub">上方全班看题 · 中央拳皇击打 · 底部双人速按 · 按课堂剩余时间灵活选题</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head">
+            <div class="section-title">第一步：选择本场对战题量（自动匹配总血量）</div>
+            <div class="fixed-badge">✓ 固定题序 · 绝不随机</div>
+          </div>
+
+          <div class="count-grid" id="count-grid" role="radiogroup" aria-label="对战题量选择">
+            <button class="count-card" type="button" data-count="5">
+              <div class="count-num num">5<span class="count-unit">题</span></div>
+              <div class="count-tier">极速精华版</div>
+              <div class="count-meta-row">
+                <span class="count-hp num">80 血</span>
+                <span class="count-time">约 1 分钟</span>
+              </div>
+            </button>
+            <button class="count-card" type="button" data-count="8">
+              <div class="count-num num">8<span class="count-unit">题</span></div>
+              <div class="count-tier">标准对决版</div>
+              <div class="count-meta-row">
+                <span class="count-hp num">100 血</span>
+                <span class="count-time">约 2 分钟</span>
+              </div>
+            </button>
+            <button class="count-card selected" type="button" data-count="10">
+              <div class="count-num num">10<span class="count-unit">题</span></div>
+              <div class="count-tier">完整通关版</div>
+              <div class="count-meta-row">
+                <span class="count-hp num">100 血</span>
+                <span class="count-time">约 3 分钟</span>
+              </div>
+            </button>
+            <button class="count-card" type="button" data-count="15">
+              <div class="count-num num">15<span class="count-unit">题</span></div>
+              <div class="count-tier">深度拉练版</div>
+              <div class="count-meta-row">
+                <span class="count-hp num">150 血</span>
+                <span class="count-time">约 4.5 分钟</span>
+              </div>
+            </button>
+            <button class="count-card" type="button" data-count="20">
+              <div class="count-num num">20<span class="count-unit">题</span></div>
+              <div class="count-tier">巅峰满贯版</div>
+              <div class="count-meta-row">
+                <span class="count-hp num">200 血</span>
+                <span class="count-time">约 6 分钟</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="preset-summary">
+            <div id="preset-summary-text"></div>
+            <button id="btn-inline-preview" class="preview-link" type="button">查看这 10 道固定题目 →</button>
+          </div>
+        </div>
+
+        <div class="rules-strip">
+          <div class="rule-pill"><strong>⚡ 单方压制（+1 豆）</strong>一方答对对方答错：普攻 <b>-10 血</b>并攒 1 豆</div>
+          <div class="rule-pill"><strong>🔥 满 3 豆释必杀</strong>攒满 3 豆当回合额外必杀 <b>-40 血</b>（合计 -50）</div>
+          <div class="rule-pill"><strong>⚔️ 双对拼手速 / 弹刀</strong>先答对者抢攻 <b>-10</b>（不攒豆）；≤50ms 触发 <b>CLASH 弹刀</b></div>
+          <div class="rule-pill"><strong>👩‍🏫 双方都错 · 老师登场</strong>黑风衣小王老师空降吐槽，教鞭双杀两边各 <b>-10 血</b></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="config-row">
+            <div class="players-box">
+              <div class="player-input-wrap p1">
+                <span class="team-dot"></span>
+                <input id="input-p1" type="text" value="蓝帽探险雪王" maxlength="10" aria-label="蓝队名称" />
+              </div>
+              <div class="vs-mini">VS</div>
+              <div class="player-input-wrap p2">
+                <span class="team-dot"></span>
+                <input id="input-p2" type="text" value="红冠甜筒雪王" maxlength="10" aria-label="红队名称" />
+              </div>
+            </div>
+            <div class="options-box">
+              <div class="seg-group">
+                <span class="seg-label">切题</span>
+                <div class="seg-pills" id="seg-advance">
+                  <button class="seg-btn active" type="button" data-advance="auto">自动</button>
+                  <button class="seg-btn" type="button" data-advance="manual">手动讲评</button>
+                </div>
+              </div>
+              <div class="seg-group">
+                <span class="seg-label">限时</span>
+                <div class="seg-pills" id="seg-timer">
+                  <button class="seg-btn active" type="button" data-timer="15">15秒</button>
+                  <button class="seg-btn" type="button" data-timer="20">20秒</button>
+                  <button class="seg-btn" type="button" data-timer="0">不限</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-area">
+          <button id="btn-start-match" class="btn-start" type="button">
+            <span>开始 10 题拳皇对决（100 血）</span><span>→</span>
+          </button>
+          <p class="lobby-hint">底部双列支持希沃多点同时触控（先按自动防偷看）｜ 键盘：蓝队 1-4 · 红队 U/I/O/P · 空格切题 · Esc 暂停</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: 四层拳皇格斗对战台 ==================== -->
+    <section id="screen-battle" class="screen" aria-label="拳皇格斗对战区">
+      <!-- LAYER 1: 顶部 KOF 血条 + 3 颗气豆槽 + 教师控场 -->
+      <header class="kof-hud">
+        <div class="fighter-hud p1">
+          <div class="fhud-top">
+            <div class="fhud-id">
+              <span class="team-badge">蓝队</span>
+              <span id="hud-p1-name" class="fhud-name">蓝帽探险雪王</span>
+            </div>
+            <span id="hud-p1-hp-text" class="hp-num-badge num">HP 100 / 100</span>
+          </div>
+          <div id="hp-bar-p1" class="hp-bar-outer p1">
+            <div id="hp-trail-p1" class="hp-trail"></div>
+            <div id="hp-fill-p1" class="hp-fill"></div>
+          </div>
+          <div class="beans-row">
+            <div class="beans-cluster">
+              <span class="beans-label">能量豆</span>
+              <span id="p1-bean-1" class="bean-orb"></span>
+              <span id="p1-bean-2" class="bean-orb"></span>
+              <span id="p1-bean-3" class="bean-orb"></span>
+            </div>
+            <span id="p1-bean-text" class="bean-status num">0 / 3 必杀</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="round-timer-row">
+            <div id="hud-progress" class="round-pill num">第 1 / 10 题</div>
+            <div id="hud-timer" class="kof-timer num">15</div>
+          </div>
+          <div class="hud-controls">
+            <button id="btn-pause" class="mini-btn" type="button" title="快捷键 Esc">❚❚ 暂停</button>
+            <button id="btn-toggle-auto" class="mini-btn active" type="button">⚡ 自动切题</button>
+            <button id="btn-battle-sound" class="mini-btn active" type="button">🔊</button>
+            <button id="btn-early-end" class="mini-btn finish" type="button">🏁 提前结算</button>
+            <button id="btn-back-lobby" class="mini-btn" type="button">↩ 选题</button>
+          </div>
+        </div>
+
+        <div class="fighter-hud p2">
+          <div class="fhud-top">
+            <div class="fhud-id">
+              <span class="team-badge">红队</span>
+              <span id="hud-p2-name" class="fhud-name">红冠甜筒雪王</span>
+            </div>
+            <span id="hud-p2-hp-text" class="hp-num-badge num">HP 100 / 100</span>
+          </div>
+          <div id="hp-bar-p2" class="hp-bar-outer p2">
+            <div id="hp-trail-p2" class="hp-trail"></div>
+            <div id="hp-fill-p2" class="hp-fill"></div>
+          </div>
+          <div class="beans-row">
+            <div class="beans-cluster">
+              <span class="beans-label">能量豆</span>
+              <span id="p2-bean-1" class="bean-orb"></span>
+              <span id="p2-bean-2" class="bean-orb"></span>
+              <span id="p2-bean-3" class="bean-orb"></span>
+            </div>
+            <span id="p2-bean-text" class="bean-status num">0 / 3 必杀</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- LAYER 2: 上方题干 + 全班无遮挡 2x2 选项展示区 -->
+      <div class="question-board">
+        <div class="timer-bar-track"><div id="timer-bar-fill" class="timer-bar-fill"></div></div>
+        <div class="q-header-line">
+          <span id="q-round-tag" class="q-round-tag num">第 1 题 · 选址对决</span>
+          <div id="q-stem" class="q-stem">题目加载中…</div>
+        </div>
+        <div id="display-options" class="display-options"></div>
+        <div id="explain-strip" class="explain-strip">
+          <div id="explain-text" class="explain-text"></div>
+          <div class="explain-actions">
+            <button id="btn-hold-explain" class="mini-btn" type="button">停住讲解</button>
+            <button id="btn-next-q" class="btn-next" type="button">下一题 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 3: 中央拳皇 2D 横版格斗击打舞台 -->
+      <div id="kof-stage" class="kof-stage" aria-label="拳皇格斗动画舞台">
+        <!-- 地理地球经纬 & 远景装饰 -->
+        <svg class="stage-bg-svg" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="sunGlow" cx="50%" cy="20%" r="55%">
+              <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="360" fill="url(#sunGlow)"/>
+          <!-- 淡淡地球经纬线轮廓 -->
+          <g stroke="#94A3B8" stroke-opacity="0.16" fill="none" stroke-width="1.6">
+            <circle cx="600" cy="195" r="145"/>
+            <ellipse cx="600" cy="195" rx="68" ry="145"/>
+            <ellipse cx="600" cy="195" rx="115" ry="145"/>
+            <line x1="455" y1="195" x2="745" y2="195"/>
+            <path d="M475 130 Q600 155 725 130"/>
+            <path d="M475 260 Q600 235 725 260"/>
+          </g>
+          <!-- 远景柔和云朵与城市山峦剪影 -->
+          <path d="M0 265 L90 220 L180 250 L290 205 L385 255 L520 230 L660 255 L810 212 L940 248 L1060 215 L1200 258 L1200 360 L0 360 Z" fill="#CBD5E1" opacity="0.28"/>
+          <g fill="#FFFFFF" opacity="0.68">
+            <ellipse cx="185" cy="72" rx="54" ry="18"/>
+            <ellipse cx="220" cy="64" rx="34" ry="16"/>
+            <ellipse cx="980" cy="82" rx="62" ry="19"/>
+            <ellipse cx="1025" cy="74" rx="36" ry="16"/>
+          </g>
+        </svg>
+
+        <div class="stage-floor"></div>
+
+        <!-- 左方角色：蓝帽探险雪王（分件骨骼 SVG） -->
+        <div id="actor-p1" class="fighter-actor idle">
+          <div class="fighter-shadow"></div>
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <g class="sk-body-group">
+              <!-- 蓝探险披风 -->
+              <path class="sk-cape" d="M62 110 C32 118, 22 150, 34 176 L88 168 L94 112 Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="3.2" stroke-linejoin="round"/>
+              <!-- 左后手 -->
+              <ellipse cx="62" cy="126" rx="15" ry="11" transform="rotate(-24 62 126)" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              <!-- 圆润身体 -->
+              <ellipse cx="100" cy="142" rx="44" ry="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.4"/>
+              <path d="M68 148 Q100 162 132 148" fill="none" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+              <!-- 小脚 -->
+              <ellipse cx="82" cy="178" rx="14" ry="8" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.5"/>
+              <ellipse cx="118" cy="178" rx="14" ry="8" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.5"/>
+              <!-- 蓝领结与斜挎探险包 -->
+              <path d="M72 110 L128 160" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
+              <rect x="114" y="142" width="24" height="20" rx="5" fill="#B45309" stroke="#78350F" stroke-width="2.6"/>
+              <path d="M66 111 Q100 124 134 111" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round"/>
+              <!-- 头部 -->
+              <circle cx="100" cy="78" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.4"/>
+              <!-- 蓝帽探险盔 + 小金冠 -->
+              <path d="M62 63 C64 34, 136 34, 138 63 Z" fill="#1E3A8A" stroke="#0F172A" stroke-width="3.2"/>
+              <ellipse cx="100" cy="64" rx="46" ry="9" fill="#2563EB" stroke="#0F172A" stroke-width="3"/>
+              <path d="M88 38 L92 22 L100 31 L108 22 L112 38 Z" fill="#FBBF24" stroke="#92400E" stroke-width="2.4" stroke-linejoin="round"/>
+              <!-- 腮红 -->
+              <ellipse cx="78" cy="88" rx="7" ry="4" fill="#FDA4AF" opacity="0.8"/>
+              <ellipse cx="122" cy="88" rx="7" ry="4" fill="#FDA4AF" opacity="0.8"/>
+              <!-- 胡萝卜鼻子（向右看） -->
+              <path d="M101 81 L120 84 L101 89 Z" fill="#F97316" stroke="#9A3412" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 常态斗志表情 -->
+              <g class="face-normal">
+                <circle cx="89" cy="78" r="5.5" fill="#0F172A"/><circle cx="91" cy="76" r="2" fill="#FFFFFF"/>
+                <circle cx="115" cy="78" r="5.5" fill="#0F172A"/><circle cx="117" cy="76" r="2" fill="#FFFFFF"/>
+                <path d="M82 69 L95 72" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                <path d="M122 69 L110 72" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                <path d="M93 95 Q102 103 111 95" fill="none" stroke="#991B1B" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <!-- 受击表情 > < -->
+              <g class="face-hit">
+                <path d="M83 74 L93 79 L83 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M121 74 L111 79 L121 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="102" cy="98" rx="7" ry="6" fill="#991B1B"/>
+              </g>
+              <!-- KO 晕眩表情 X X -->
+              <g class="face-ko">
+                <path d="M84 73 L94 83 M94 73 L84 83" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M110 73 L120 83 M120 73 L110 83" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M93 99 Q102 93 111 99" fill="none" stroke="#991B1B" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <!-- 前臂 + 指南针冰晶法杖 -->
+              <g class="sk-weapon-arm">
+                <line x1="146" y1="146" x2="174" y2="54" stroke="#0284C7" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="177" cy="48" r="14" fill="#E0F2FE" stroke="#0369A1" stroke-width="3"/>
+                <polygon points="177,37 181,48 177,59 173,48" fill="#EF4444"/>
+                <circle cx="177" cy="48" r="3" fill="#FBBF24"/>
+                <ellipse cx="148" cy="124" rx="14" ry="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右方角色：红冠甜筒雪王（镜像朝左，分件骨骼 SVG） -->
+        <div id="actor-p2" class="fighter-actor idle">
+          <div class="fighter-shadow"></div>
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(200, 0) scale(-1, 1)">
+              <g class="sk-body-group">
+                <!-- 红披风 -->
+                <path class="sk-cape" d="M62 110 C30 118, 20 150, 32 176 L88 168 L94 112 Z" fill="#E11D48" stroke="#9F1239" stroke-width="3.2" stroke-linejoin="round"/>
+                <!-- 后手 -->
+                <ellipse cx="62" cy="126" rx="15" ry="11" transform="rotate(-24 62 126)" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+                <!-- 圆润身体 -->
+                <ellipse cx="100" cy="142" rx="44" ry="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.4"/>
+                <path d="M68 148 Q100 162 132 148" fill="none" stroke="#FFE4E6" stroke-width="3" stroke-linecap="round"/>
+                <!-- 小脚 -->
+                <ellipse cx="82" cy="178" rx="14" ry="8" fill="#E11D48" stroke="#881337" stroke-width="2.5"/>
+                <ellipse cx="118" cy="178" rx="14" ry="8" fill="#E11D48" stroke="#881337" stroke-width="2.5"/>
+                <!-- 标志性红围巾 -->
+                <path d="M66 111 Q100 125 134 111" fill="none" stroke="#E11D48" stroke-width="11" stroke-linecap="round"/>
+                <!-- 头部 -->
+                <circle cx="100" cy="78" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.4"/>
+                <!-- 雪王金红王冠 -->
+                <path d="M74 47 L79 20 L93 35 L100 16 L107 35 L121 20 L126 47 Z" fill="#FBBF24" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="74" y="42" width="52" height="9" rx="4" fill="#E11D48" stroke="#881337" stroke-width="2.4"/>
+                <circle cx="100" cy="46.5" r="3.5" fill="#FEF08A"/>
+                <!-- 腮红 -->
+                <ellipse cx="78" cy="88" rx="7" ry="4" fill="#FDA4AF" opacity="0.85"/>
+                <ellipse cx="122" cy="88" rx="7" ry="4" fill="#FDA4AF" opacity="0.85"/>
+                <!-- 胡萝卜鼻子 -->
+                <path d="M101 81 L120 84 L101 89 Z" fill="#F97316" stroke="#9A3412" stroke-width="2" stroke-linejoin="round"/>
+                <!-- 常态斗志表情 -->
+                <g class="face-normal">
+                  <circle cx="89" cy="78" r="5.5" fill="#0F172A"/><circle cx="91" cy="76" r="2" fill="#FFFFFF"/>
+                  <circle cx="115" cy="78" r="5.5" fill="#0F172A"/><circle cx="117" cy="76" r="2" fill="#FFFFFF"/>
+                  <path d="M82 69 L95 72" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M122 69 L110 72" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M93 95 Q102 103 111 95" fill="none" stroke="#991B1B" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <!-- 受击表情 -->
+                <g class="face-hit">
+                  <path d="M83 74 L93 79 L83 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M121 74 L111 79 L121 84" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="102" cy="98" rx="7" ry="6" fill="#991B1B"/>
+                </g>
+                <!-- KO 晕眩表情 -->
+                <g class="face-ko">
+                  <path d="M84 73 L94 83 M94 73 L84 83" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M110 73 L120 83 M120 73 L110 83" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M93 99 Q102 93 111 99" fill="none" stroke="#991B1B" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <!-- 前臂 + 蜜雪甜筒权杖 -->
+                <g class="sk-weapon-arm">
+                  <line x1="146" y1="146" x2="173" y2="58" stroke="#E11D48" stroke-width="7" stroke-linecap="round"/>
+                  <!-- 甜筒脆皮 + 冰淇淋顶 -->
+                  <polygon points="163,62 187,62 175,88" fill="#F59E0B" stroke="#92400E" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M161 62 C159 49, 170 42, 175 34 C180 42, 191 49, 189 62 Z" fill="#FFFDFB" stroke="#E11D48" stroke-width="2.6" stroke-linejoin="round"/>
+                  <ellipse cx="148" cy="124" rx="14" ry="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 中央空降角色：170cm 高挑匀称、长发、戴眼镜、穿黑色修身长风衣的「小王地理老师」 -->
+        <div id="actor-teacher" class="teacher-actor" aria-hidden="true">
+          <div class="fighter-shadow" style="width:62%;"></div>
+          <svg viewBox="0 0 170 260" xmlns="http://www.w3.org/2000/svg">
+            <!-- 飘逸长黑发后层 -->
+            <path d="M56 54 C42 78, 38 122, 46 154 C54 162, 62 150, 65 130 L105 130 C108 150, 116 162, 124 154 C132 122, 128 78, 114 54 Z" fill="#1E1B24" stroke="#09090B" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- 修长双腿与精致短靴（170cm 高挑匀称身材比例） -->
+            <rect x="69" y="196" width="11" height="46" rx="5" fill="#27272A" stroke="#09090B" stroke-width="2"/>
+            <rect x="90" y="196" width="11" height="46" rx="5" fill="#27272A" stroke="#09090B" stroke-width="2"/>
+            <path d="M67 238 L83 238 L83 249 Q73 252 63 248 Z" fill="#09090B"/>
+            <path d="M87 238 L103 238 L107 248 Q97 252 87 249 Z" fill="#09090B"/>
+            <!-- 黑色长风衣下摆（飘动图层） -->
+            <g class="coat-hem">
+              <path d="M61 130 L109 130 L124 214 L92 212 L85 186 L78 212 L46 214 Z" fill="#18181B" stroke="#09090B" stroke-width="2.8" stroke-linejoin="round"/>
+              <!-- 内搭高腰米白百褶/裙角 -->
+              <path d="M74 134 L96 134 L98 198 L72 198 Z" fill="#F8FAFC"/>
+            </g>
+            <!-- 修身黑风衣上身 + 翻领 + 束腰腰带 -->
+            <path d="M58 92 Q85 84 112 92 L109 136 L61 136 Z" fill="#18181B" stroke="#09090B" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- 内搭暖白高领打底 -->
+            <path d="M75 86 L95 86 L92 128 L78 128 Z" fill="#FFFDFB" stroke="#CBD5E1" stroke-width="1.4"/>
+            <!-- 风衣帅气双翻领 -->
+            <polygon points="74,88 62,108 77,118" fill="#27272A" stroke="#09090B" stroke-width="2"/>
+            <polygon points="96,88 108,108 93,118" fill="#27272A" stroke="#09090B" stroke-width="2"/>
+            <!-- 束腰风衣腰带 + 金扣 -->
+            <rect x="61" y="127" width="48" height="8" rx="3" fill="#27272A" stroke="#09090B" stroke-width="2"/>
+            <rect x="80" y="126" width="10" height="10" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="1.6"/>
+            <!-- 颈部与精致鹅蛋脸 -->
+            <rect x="79" y="75" width="12" height="14" rx="5" fill="#FDE4CF"/>
+            <ellipse cx="85" cy="57" rx="23" ry="25" fill="#FDE4CF" stroke="#1E293B" stroke-width="2.6"/>
+            <!-- 长发前刘海与侧发丝 -->
+            <path d="M60 54 C61 28, 109 28, 110 54 C104 42, 92 39, 85 45 C78 39, 66 42, 60 54 Z" fill="#1E1B24" stroke="#09090B" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M68 38 Q85 33 102 38" stroke="#52525B" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <!-- 细框眼镜 + 明亮自信眼神 + 俏皮表情 -->
+            <circle cx="75" cy="58" r="7.5" fill="rgba(255,255,255,0.45)" stroke="#18181B" stroke-width="2.2"/>
+            <circle cx="95" cy="58" r="7.5" fill="rgba(255,255,255,0.45)" stroke="#18181B" stroke-width="2.2"/>
+            <line x1="82.5" y1="58" x2="87.5" y2="58" stroke="#18181B" stroke-width="2.2"/>
+            <circle cx="75.5" cy="58.5" r="2.7" fill="#0F172A"/>
+            <circle cx="95.5" cy="58.5" r="2.7" fill="#0F172A"/>
+            <circle cx="76.5" cy="57.2" r="1" fill="#FFFFFF"/>
+            <circle cx="96.5" cy="57.2" r="1" fill="#FFFFFF"/>
+            <path d="M69 49 L80 51" stroke="#18181B" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M101 49 L90 51" stroke="#18181B" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="68" cy="66" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.7"/>
+            <ellipse cx="102" cy="66" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.7"/>
+            <path d="M79 71 Q85 76 91 70" fill="none" stroke="#BE123C" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 左手托着迷你地理地球仪 -->
+            <path d="M60 98 L45 122 L54 128 L66 110" fill="#18181B" stroke="#09090B" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="43" cy="118" r="13" fill="#38BDF8" stroke="#0369A1" stroke-width="2.2"/>
+            <path d="M36 113 Q43 110 49 116 Q45 123 39 124 Z" fill="#22C55E"/>
+            <circle cx="47" cy="126" r="5" fill="#FDE4CF" stroke="#1E293B" stroke-width="1.8"/>
+            <!-- 右手挥舞金尖地理教鞭（挥鞭动效组） -->
+            <g class="pointer-arm">
+              <path d="M108 98 L127 115 L120 124 L103 110" fill="#18181B" stroke="#09090B" stroke-width="2.4" stroke-linejoin="round"/>
+              <line x1="124" y1="118" x2="164" y2="62" stroke="#D97706" stroke-width="4.2" stroke-linecap="round"/>
+              <circle cx="165" cy="60" r="5" fill="#FEF08A" stroke="#B45309" stroke-width="2"/>
+              <circle cx="124" cy="119" r="5.2" fill="#FDE4CF" stroke="#1E293B" stroke-width="1.8"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 老师漫画吐槽气泡 -->
+        <div id="roast-bubble" class="roast-bubble"></div>
+
+        <!-- 战况飘字、火花、必杀光束特效层 -->
+        <div class="fx-layer">
+          <div id="callout-banner" class="callout-banner"></div>
+          <div id="dmg-p1" class="dmg-pop left"></div>
+          <div id="dmg-p2" class="dmg-pop right"></div>
+          <div id="dual-wave" class="dual-wave"></div>
+          <div id="ult-beam" class="ult-beam"></div>
+
+          <!-- 撞击星爆 SVG（双份支持老师双杀左右同时爆花） -->
+          <svg id="hit-spark" class="hit-spark" viewBox="0 0 120 120">
+            <polygon points="60,4 72,42 114,34 82,60 112,92 70,78 58,116 46,78 6,88 38,60 10,30 48,42" fill="#FEF08A" stroke="#F97316" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="60" cy="60" r="18" fill="#FFFFFF"/>
+          </svg>
+          <svg id="hit-spark-2" class="hit-spark" viewBox="0 0 120 120">
+            <polygon points="60,4 72,42 114,34 82,60 112,92 70,78 58,116 46,78 6,88 38,60 10,30 48,42" fill="#FEF08A" stroke="#F97316" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="60" cy="60" r="18" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <!-- KOF 必杀技黑底斜切特写 -->
+        <div id="ult-cutin" class="ult-cutin">
+          <div class="ult-stripe">
+            <span class="ult-badge">MAX 必杀技</span>
+            <span id="ult-name" class="ult-name">全球选址·冰封连斩！</span>
+          </div>
+        </div>
+
+        <!-- K.O. 终结印章 -->
+        <div id="ko-overlay" class="ko-overlay">
+          <div class="ko-stamp">K.O.!</div>
+        </div>
+      </div>
+
+      <!-- LAYER 4: 底部台上选手两列单横排 ABCD 快捷区 -->
+      <div class="bottom-pads">
+        <div class="pad-col p1">
+          <div class="pad-top">
+            <span class="pad-label"><span id="pad-p1-name">蓝帽探险雪王</span> <span class="pad-keys">（键 1-4）</span></span>
+            <span id="pad-p1-status" class="pad-status">请按字母</span>
+          </div>
+          <div id="pad-p1-row" class="pad-btn-row">
+            <button class="pad-btn" type="button" data-player="p1" data-opt="0">A</button>
+            <button class="pad-btn" type="button" data-player="p1" data-opt="1">B</button>
+            <button class="pad-btn" type="button" data-player="p1" data-opt="2">C</button>
+            <button class="pad-btn" type="button" data-player="p1" data-opt="3">D</button>
+          </div>
+          <div id="veil-p1" class="pad-veil">⚡ 蓝队已出手锁定 · 等待红队…</div>
+        </div>
+
+        <div></div>
+
+        <div class="pad-col p2">
+          <div class="pad-top">
+            <span class="pad-label"><span id="pad-p2-name">红冠甜筒雪王</span> <span class="pad-keys">（键 U/I/O/P）</span></span>
+            <span id="pad-p2-status" class="pad-status">请按字母</span>
+          </div>
+          <div id="pad-p2-row" class="pad-btn-row">
+            <button class="pad-btn" type="button" data-player="p2" data-opt="0">A</button>
+            <button class="pad-btn" type="button" data-player="p2" data-opt="1">B</button>
+            <button class="pad-btn" type="button" data-player="p2" data-opt="2">C</button>
+            <button class="pad-btn" type="button" data-player="p2" data-opt="3">D</button>
+          </div>
+          <div id="veil-p2" class="pad-veil">⚡ 红队已出手锁定 · 等待蓝队…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: 雪王认可奖颁奖台 ==================== -->
+    <section id="screen-result" class="screen" aria-label="对战颁奖台">
+      <canvas id="confetti-canvas"></canvas>
+      <div class="result-wrap">
+        <div class="winner-banner">
+          <div class="mascot-frame" aria-hidden="true">
+            <img src="data:image/jpeg;base64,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" alt="雪王认可奖" />
+          </div>
+          <div class="winner-copy">
+            <div id="winner-eyebrow" class="winner-eyebrow">★ 蜜雪冰城总部选址督导颁奖台 ★</div>
+            <div id="winner-title" class="winner-title">蓝队荣获「雪王认可奖」！</div>
+            <div id="winner-sub" class="winner-sub">商业看热闹，地理看门道！</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div id="stat-card-p1" class="stat-card p1">
+            <span class="champ-ribbon">🏆 雪王认可奖</span>
+            <div class="stat-head"><span class="team-badge">蓝队</span><span id="res-p1-name" class="stat-player-name">蓝帽探险雪王</span></div>
+            <div id="res-p1-hp" class="stat-big-hp num">100 HP</div>
+            <div class="stat-metrics">
+              <div class="metric-item"><span id="res-p1-acc" class="metric-val num">0/0 (0%)</span><span class="metric-lbl">答对 / 正确率</span></div>
+              <div class="metric-item"><span id="res-p1-ult" class="metric-val num">0 次</span><span class="metric-lbl">释放必杀技</span></div>
+              <div class="metric-item"><span id="res-p1-hits" class="metric-val num">0 次</span><span class="metric-lbl">成功命中</span></div>
+            </div>
+          </div>
+          <div id="stat-card-p2" class="stat-card p2">
+            <span class="champ-ribbon">🏆 雪王认可奖</span>
+            <div class="stat-head"><span class="team-badge">红队</span><span id="res-p2-name" class="stat-player-name">红冠甜筒雪王</span></div>
+            <div id="res-p2-hp" class="stat-big-hp num">100 HP</div>
+            <div class="stat-metrics">
+              <div class="metric-item"><span id="res-p2-acc" class="metric-val num">0/0 (0%)</span><span class="metric-lbl">答对 / 正确率</span></div>
+              <div class="metric-item"><span id="res-p2-ult" class="metric-val num">0 次</span><span class="metric-lbl">释放必杀技</span></div>
+              <div class="metric-item"><span id="res-p2-hits" class="metric-val num">0 次</span><span class="metric-lbl">成功命中</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-head">
+            <h3 id="review-heading">本场错题速览</h3>
+            <span style="font-size:12px;color:var(--text-sub);font-weight:600;">方便老师 20 秒精准复盘</span>
+          </div>
+          <div id="review-list" class="review-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-replay-same" class="btn-secondary-lg" type="button">↻ 同题量再来一局</button>
+          <button id="btn-go-lobby" class="btn-primary-lg" type="button">更换题量（5/8/10/15/20题）</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 弹窗：固定题单与吐槽词预览 ==================== -->
+  <div id="modal-preview" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-preview-title">固定赛题与吐槽词预览</h2>
+        <button id="btn-close-preview" class="tool-btn" type="button">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <div class="tab-row" id="preview-tabs">
+            <button class="tab-btn" type="button" data-tab="5">5 题 (80血)</button>
+            <button class="tab-btn" type="button" data-tab="8">8 题 (100血)</button>
+            <button class="tab-btn" type="button" data-tab="10">10 题 (100血)</button>
+            <button class="tab-btn" type="button" data-tab="15">15 题 (150血)</button>
+            <button class="tab-btn" type="button" data-tab="20">20 题 (200血)</button>
+          </div>
+          <button id="btn-toggle-ans" class="tool-btn active-pill" type="button">👁 隐藏答案</button>
+        </div>
+        <div id="preview-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-apply-preview-count" class="btn-primary-lg" style="height:40px;font-size:14.5px;" type="button">采用该题量开战</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暂停弹窗 -->
+  <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box compact">
+      <div class="pause-banner">
+        <h3>❚❚ 比赛已暂停</h3>
+        <p>计时已冻结，老师可从容面向全班讲解或提示。</p>
+        <button id="btn-resume" class="btn-primary-lg" type="button">▶ 继续对战</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提前结算弹窗 -->
+  <div id="modal-early" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box compact">
+      <div class="pause-banner">
+        <h3>🏁 提前结束并颁奖？</h3>
+        <p id="early-desc">当前已完成 0 题，确定按当前剩余血量立即进入颁奖台吗？</p>
+        <div style="display:flex;justify-content:center;gap:12px;">
+          <button id="btn-cancel-early" class="btn-secondary-lg" style="height:42px;font-size:14.5px;" type="button">继续答题</button>
+          <button id="btn-confirm-early" class="btn-primary-lg" style="height:42px;font-size:14.5px;" type="button">立即颁奖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 固定 20 题库（严禁随机！零“尺子①/②”术语！每题专属无 call back 吐槽词！）
+       选项答案分布精确均衡：A(5) / B(5) / C(5) / D(5)，全程无连续重复字母。
+    ========================================================================= */
+    const MASTER_QUESTIONS = [
+      {
+        id: 1,
+        topic: "人口数量",
+        stem: "2022 年 11 月 15 日，联合国正式宣布世界人口达到多少亿？",
+        options: ["60 亿", "70 亿", "80 亿", "90 亿"],
+        answer: 2,
+        explain: "2022 年 11 月 15 日，联合国宣布世界人口正式达到 80 亿。",
+        roast: "2022 年 11 月世界人口都 80 亿啦，数字记准哟！"
+      },
+      {
+        id: 2,
+        topic: "人口分布",
+        stem: "雪王优先选址在世界四大人口稠密区，这些区域的共同自然特征是？",
+        options: [
+          "中低纬度、沿海平原、温暖湿润",
+          "高纬度、内陆高原、寒冷干燥",
+          "赤道附近、内陆盆地、终年湿热",
+          "中低纬度、高峻山地、降水稀少"
+        ],
+        answer: 0,
+        explain: "世界四大人口稠密区共同位于中低纬度、沿海平原、气候温暖湿润地带。",
+        roast: "中低纬、沿海平原、温暖湿润，好地段长这样！"
+      },
+      {
+        id: 3,
+        topic: "人口分布",
+        stem: "亚马孙平原地形平坦开阔，却被雪王果断否决开店，最主要的自然原因是？",
+        options: [
+          "海拔过高，高寒缺氧",
+          "气候过于湿热，雨林密布",
+          "极端干旱，水源匮乏",
+          "纬度过高，终年严寒"
+        ],
+        answer: 1,
+        explain: "亚马孙平原属热带雨林气候，终年过于湿热、原始森林密布，属人口稀疏区。",
+        roast: "平原可不一定人多，热带雨林湿热到长蘑菇啦！"
+      },
+      {
+        id: 4,
+        topic: "人口增长",
+        stem: "某地人口出生率为 16%，死亡率为 7%，该地自然增长率与总人口变化分别是？",
+        options: [
+          "23%，人口总数增加",
+          "9%，人口总数减少",
+          "−9%，人口总数减少",
+          "9%，人口总数增加"
+        ],
+        answer: 3,
+        explain: "人口自然增长率 ＝ 出生率 − 死亡率 ＝ 16% − 7% ＝ 9% ＞ 0，人口总数增加。",
+        roast: "16 减 7 等于 9！大于 0 是正增长，算术要稳住！"
+      },
+      {
+        id: 5,
+        topic: "人种与文化",
+        stem: "巴西圣保罗门店前汇聚了各肤色顾客，雪王全球迎客必须秉持的人种观是？",
+        options: [
+          "人口多的人种更优越",
+          "按肤色深浅划分门店等级",
+          "各人种一律平等、各美其美",
+          "发达地区人种更值得尊重"
+        ],
+        answer: 2,
+        explain: "人种体质差异源于长期适应自然环境，绝无高低优劣之分，各人种一律平等。",
+        roast: "不同肤色都是地球一家人，各人种一律平等哟！"
+      },
+      {
+        id: 6,
+        topic: "人口增长",
+        stem: "近些年世界人口增长速度已经放缓，但每年新增人数依然很多，主要原因是？",
+        options: [
+          "地球陆地面积不断扩大",
+          "世界人口总基数庞大",
+          "全球人口死亡率降为零",
+          "各地出生率近年大幅飙升"
+        ],
+        answer: 1,
+        explain: "世界总人口基数高达 80 亿，底盘庞大，哪怕增速放缓，每年净增人数仍然很多。",
+        roast: "80 亿大底盘摆在这儿，基数大所以新增依然多！"
+      },
+      {
+        id: 7,
+        topic: "人口密度",
+        stem: "新加坡人口密度世界顶尖，但总人口仅约 600 万。这充分说明人口密度？",
+        options: [
+          "只反映疏密程度，不等于总人口多少",
+          "越大就代表国家总人口一定越多",
+          "等于国土面积除以总人口",
+          "只与气候有关，与面积大小无关"
+        ],
+        answer: 0,
+        explain: "人口密度 ＝ 总人口 ÷ 面积，只反映分布疏密程度，绝不等于总人口多少。",
+        roast: "新加坡地方小挤得慌，密度大可不等于总人多！"
+      },
+      {
+        id: 8,
+        topic: "人口增长",
+        stem: "同处稠密区，雪王在雅加达（+9‰）的门店远多于东京（−7‰），主要因为雅加达？",
+        options: [
+          "国土面积比整个亚洲还大",
+          "人口负增长，消费更稳定",
+          "气候终年严寒，适合卖热饮",
+          "人口正增长，年轻客群庞大"
+        ],
+        answer: 3,
+        explain: "印尼自然增长率 +9‰、年轻客群庞大；日本 −7‰ 且老龄化严重，年轻人偏少。",
+        roast: "雅加达 +9‰ 年轻人扎堆，东京负增长老龄化啦！"
+      },
+      {
+        id: 9,
+        topic: "人口问题",
+        stem: "某国长期人口自然增长率小于 0（负增长），最容易面临的社会问题是？",
+        options: [
+          "交通拥堵与住房紧张",
+          "人口老龄化与养老负担加重",
+          "年轻劳动力严重过剩",
+          "中小学入学学位极度紧缺"
+        ],
+        answer: 1,
+        explain: "长期负增长易带来人口老龄化、养老负担加重、劳动力短缺和国防兵源不足。",
+        roast: "负增长是老龄化和养老压力重，别跟堵车混啦！"
+      },
+      {
+        id: 10,
+        topic: "人口问题",
+        stem: "人口增长过快也愁、过慢也难，归根结底人口增长最合理的原则是？",
+        options: [
+          "增长越快越好，人多力量大",
+          "停止一切增长，永远保持零增长",
+          "与资源环境协调，与社会经济发展相适应",
+          "完全按照奶茶门店数量决定人口多少"
+        ],
+        answer: 2,
+        explain: "人口增长既要与资源、环境相协调，又要与社会、经济发展相适应。",
+        roast: "过快过慢都不行，人口增长要与发展相协调！"
+      },
+      {
+        id: 11,
+        topic: "人口增长",
+        stem: "观察世界人口增长曲线，世界人口增长速度开始“大大加快”的历史节点是？",
+        options: [
+          "工业革命以后",
+          "公元 1 年前后",
+          "15 世纪以前",
+          "2020 年以后"
+        ],
+        answer: 0,
+        explain: "18 世纪以前增长十分缓慢；工业革命以后大大加快；二战后迅速增长。",
+        roast: "工业革命后增速才大大加快，时间节点看准！"
+      },
+      {
+        id: 12,
+        topic: "人口增长",
+        stem: "据教材图 5.4，世界人口从 10 亿增至 20 亿用了 100 年，而从 70 亿到 80 亿仅用？",
+        options: ["30 年", "15 年", "12 年", "11 年"],
+        answer: 3,
+        explain: "2011 年达 70 亿，2022 年达 80 亿，2022 − 2011 ＝ 11 年。",
+        roast: "2011 到 2022 只要 11 年，人口涨得可真快呀！"
+      },
+      {
+        id: 13,
+        topic: "人口分布",
+        stem: "下列四个地区中，【不属于】世界四大人口稠密区的是哪一个？",
+        options: [
+          "亚洲东部",
+          "欧洲西部",
+          "非洲北部（撒哈拉地区）",
+          "北美洲东部"
+        ],
+        answer: 2,
+        explain: "四大稠密区是亚洲东部、亚洲南部、欧洲西部、北美洲东部；非洲北部多沙漠。",
+        roast: "非洲北部是大片撒哈拉沙漠，哪来的稠密区呀！"
+      },
+      {
+        id: 14,
+        topic: "全球选址",
+        stem: "总部发来 4 个海外待选点，下列哪一处【最应该推荐】雪王开店？",
+        options: [
+          "撒哈拉沙漠腹地",
+          "越南河内与印尼雅加达",
+          "青藏高原无人区",
+          "北极圈格陵兰岛"
+        ],
+        answer: 1,
+        explain: "越南河内与印尼雅加达位于中低纬沿海平原、人口稠密且年轻客群活跃。",
+        roast: "沙漠高原北极全踩雷，河内雅加达才是好地方！"
+      },
+      {
+        id: 15,
+        topic: "人口增长",
+        stem: "某国某年出生率为 12‰，死亡率为 15‰，其人口自然增长率与增长状态是？",
+        options: [
+          "−3‰，人口负增长",
+          "+3‰，人口正增长",
+          "27‰，人口迅速增长",
+          "−3‰，人口总数增加"
+        ],
+        answer: 0,
+        explain: "12‰ − 15‰ ＝ −3‰ ＜ 0，表示人口负增长，总人数减少。",
+        roast: "12 减 15 等于负千分之三，负号千万别弄丢啦！"
+      },
+      {
+        id: 16,
+        topic: "人口密度",
+        stem: "甲地区面积 10 万平方千米，总人口 3000 万人，甲地区的人口密度是多少？",
+        options: [
+          "30 人/平方千米",
+          "3000 人/平方千米",
+          "300 人/平方千米",
+          "3 人/平方千米"
+        ],
+        answer: 2,
+        explain: "人口密度 ＝ 总人口 ÷ 面积 ＝ 3000 万人 ÷ 10 万平方千米 ＝ 300 人/平方千米。",
+        roast: "3000 万除以 10 万等于 300，密度公式别算反！"
+      },
+      {
+        id: 17,
+        topic: "人口分布",
+        stem: "青藏高原与北极格陵兰岛都是人口稀疏区，它们各自最核心的自然限制因素是？",
+        options: [
+          "青藏高原极端干旱；格陵兰岛过于湿热",
+          "青藏高原过于湿热；格陵兰岛地势高峻",
+          "两地均为低纬沙漠，终年炎热干燥",
+          "青藏高原地势高峻；格陵兰岛终年严寒"
+        ],
+        answer: 3,
+        explain: "青藏高原地势高峻、高寒缺氧；北极格陵兰岛纬度极高、终年严寒。",
+        roast: "青藏高寒、格陵兰严寒，俩极端环境分清哟！"
+      },
+      {
+        id: 18,
+        topic: "人口问题",
+        stem: "如果一个地区人口增长【过快】，城市装不下，最容易引发哪一组烦恼？",
+        options: [
+          "国防兵源不足、养老负担加重",
+          "交通拥堵、住房紧张、就业压力大",
+          "劳动力极度短缺、门店招不到人",
+          "人口老龄化加剧、消费活力下滑"
+        ],
+        answer: 1,
+        explain: "人口增长过快易导致交通拥堵、住房紧张、就业压力大等城市压力。",
+        roast: "人太多城市装不下，堵车、住房紧、就业难！"
+      },
+      {
+        id: 19,
+        topic: "全球选址",
+        stem: "雪王把南美门店开在巴西圣保罗，而避开巴西北部的亚马孙，是因为圣保罗？",
+        options: [
+          "位于中低纬沿海附近、气候宜人、人口稠密",
+          "地处赤道热带雨林深处，年降水量最大",
+          "位于高纬度冰原带，天然适合制作冰淇淋",
+          "地处内陆荒漠腹地，地价便宜竞争小"
+        ],
+        answer: 0,
+        explain: "圣保罗靠近巴西东南沿海，气候温暖湿润、人口稠密且消费活力旺盛。",
+        roast: "圣保罗在东南沿海暖湿区，可不在雨林深处呀！"
+      },
+      {
+        id: 20,
+        topic: "人种与文化",
+        stem: "世界黄种人、白种人、黑种人在肤色、发质等体质特征上的差异，根本源于？",
+        options: [
+          "饮食习惯与茶饮偏好的不同",
+          "所在国家经济发展水平的高低",
+          "现代交通工具普及速度的差异",
+          "人类长期适应不同自然环境的结果"
+        ],
+        answer: 3,
+        explain: "各人种体质特征是人类长期适应不同自然环境的结果，绝无高低优劣之分。",
+        roast: "肤色差异只是长期适应自然环境的结果，无优劣！"
+      }
+    ];
+
+    /* 5 档固定题量与自适应血量（严禁随机！） */
+    const FIXED_PRESETS = {
+      5:  { ids: [1,2,3,4,5], maxHp: 80,  label: "极速精华版", desc: "固定 Q1–Q5（80 血）· 精准覆盖：80亿里程碑 / 四密共性 / 亚马孙陷阱 / 16%−7%计算 / 各人种平等" },
+      8:  { ids: [1,2,3,4,5,6,7,8], maxHp: 100, label: "标准对决版", desc: "固定 Q1–Q8（100 血）· 追加：基数大思辨 / 人口密度≠总数 / 雅加达vs东京对比" },
+      10: { ids: [1,2,3,4,5,6,7,8,9,10], maxHp: 100, label: "完整通关版", desc: "固定 Q1–Q10（100 血）· 全课知识闭环：覆盖总量、分布、密度、增长、人口问题与人种观" },
+      15: { ids: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], maxHp: 150, label: "深度拉练版", desc: "固定 Q1–Q15（150 血）· 增配增长曲线、11年跨度、四密辨析、选址推荐与负增长计算" },
+      20: { ids: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], maxHp: 200, label: "巅峰满贯版", desc: "固定 Q1–Q20（200 血）· 全 20 题大满贯：再加密度实战计算、稀疏区辨析、过快烦恼与圣保罗选址" }
+    };
+
+    const LETTERS = ["A", "B", "C", "D"];
+    const CLASH_THRESHOLD_MS = 50; // ≤50ms 触发 CLASH 对拳弹刀！
+
+    /* =========================================================================
+       2. 纯代码 Web Audio API 拳皇格斗音效合成引擎（零外部音频依赖）
+    ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, type = "sine", vol = 0.14, delay = 0, endFreq = null) {
+        if (!appState.soundOn) return;
+        const c = getCtx();
+        if (!c) return;
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function noiseHit(dur = 0.14, vol = 0.22, delay = 0) {
+        if (!appState.soundOn) return;
+        const c = getCtx();
+        if (!c) return;
+        const bufSize = Math.floor(c.sampleRate * dur);
+        const buf = c.createBuffer(1, bufSize, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const filter = c.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1100;
+        const gain = c.createGain();
+        gain.gain.value = vol;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        src.start(c.currentTime + delay);
+      }
+
+      return {
+        lock() { tone(680, 0.07, "triangle", 0.11); },
+        tick() { tone(920, 0.045, "sine", 0.075); },
+        start() {
+          tone(440, 0.09, "triangle", 0.12, 0);
+          tone(554.37, 0.09, "triangle", 0.12, 0.08);
+          tone(659.25, 0.18, "triangle", 0.16, 0.16);
+        },
+        hit() {
+          tone(220, 0.12, "sawtooth", 0.16, 0, 58);
+          noiseHit(0.14, 0.26, 0.01);
+        },
+        beanCharge(level) {
+          const base = [523.25, 659.25, 880][Math.min(2, Math.max(0, level - 1))];
+          tone(base, 0.14, "triangle", 0.15, 0, base * 1.25);
+        },
+        clash() {
+          // 金属弹刀清脆高频 + 火花爆裂
+          tone(1480, 0.22, "square", 0.12, 0, 980);
+          tone(2217, 0.28, "triangle", 0.14, 0.02, 1660);
+          noiseHit(0.16, 0.24, 0);
+        },
+        teacherWhistle() {
+          // 老师登场清脆哨音 + 教鞭双挥破空
+          tone(2100, 0.11, "sine", 0.11, 0, 2450);
+          tone(2350, 0.14, "sine", 0.11, 0.13, 1900);
+          noiseHit(0.16, 0.24, 0.45);
+          tone(190, 0.15, "sawtooth", 0.15, 0.45, 65);
+        },
+        ultimate() {
+          // KOF 必杀警报蓄能 + 连续重击爆音
+          tone(330, 0.35, "sawtooth", 0.14, 0, 1180);
+          tone(660, 0.35, "triangle", 0.14, 0.08, 1560);
+          [0.52, 0.64, 0.76, 0.90].forEach((d, i) => {
+            noiseHit(0.16, 0.28 + i * 0.03, d);
+            tone(260 - i * 35, 0.16, "sawtooth", 0.18, d, 48);
+          });
+        },
+        ko() {
+          noiseHit(0.32, 0.34, 0);
+          tone(180, 0.52, "sawtooth", 0.22, 0, 42);
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            tone(f, idx === 3 ? 0.45 : 0.13, "triangle", 0.15, 0.45 + idx * 0.1);
+          });
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            tone(f, idx === 3 ? 0.42 : 0.13, "triangle", 0.15, idx * 0.1);
+          });
+        }
+      };
+    })();
+
+    /* =========================================================================
+       3. 全局状态
+    ========================================================================= */
+    const appState = {
+      selectedCount: 10,
+      autoAdvance: true,
+      timePerQuestion: 15,
+      soundOn: true,
+      p1Name: "蓝帽探险雪王",
+      p2Name: "红冠甜筒雪王",
+
+      questions: [],
+      maxHp: 100,
+      qIndex: 0,
+      phase: "lobby", // 'lobby' | 'answering' | 'animating' | 'revealed' | 'result'
+      paused: false,
+      timeLeftMs: 15000,
+      lastTickSec: 15,
+      timerRaf: null,
+      lastFrameTs: 0,
+      pendingTimers: [],
+      previewTab: 10,
+      previewShowAns: true,
+      koWinner: null,
+
+      p1: createFighter(100),
+      p2: createFighter(100),
+      history: []
+    };
+
+    function createFighter(maxHp) {
+      return {
+        hp: maxHp,
+        beans: 0,
+        correct: 0,
+        hits: 0,
+        ults: 0,
+        choice: null,
+        lockTs: 0,
+        locked: false
+      };
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const screens = {
+      lobby: $("screen-lobby"),
+      battle: $("screen-battle"),
+      result: $("screen-result")
+    };
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
+    }
+
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      appState.pendingTimers.push(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      if (appState.timerRaf) {
+        cancelAnimationFrame(appState.timerRaf);
+        appState.timerRaf = null;
+      }
+      appState.pendingTimers.forEach((id) => clearTimeout(id));
+      appState.pendingTimers = [];
+    }
+
+    function getFixedQuestions(count) {
+      const preset = FIXED_PRESETS[count] || FIXED_PRESETS[10];
+      return preset.ids.map((id) => MASTER_QUESTIONS.find((q) => q.id === id));
+    }
+
+    function formatStemHtml(stem) {
+      return stem
+        .replace(/【([^】]+)】/g, '<span class="hl">【$1】</span>')
+        .replace(/(\+9‰|−7‰|−3‰|16%|7%|12‰|15‰|80 亿|3000 万人|10 万平方千米)/g, '<span class="hl">$1</span>');
+    }
+
+    /* =========================================================================
+       4. UI 刷新辅助
+    ========================================================================= */
+    function updateSoundUI() {
+      $("btn-lobby-sound").textContent = appState.soundOn ? "🔊 音效：开" : "🔇 音效：关";
+      $("btn-lobby-sound").classList.toggle("active-pill", appState.soundOn);
+      $("btn-battle-sound").textContent = appState.soundOn ? "🔊" : "🔇";
+      $("btn-battle-sound").classList.toggle("active", appState.soundOn);
+    }
+
+    function updateAdvanceUI() {
+      $("btn-toggle-auto").textContent = appState.autoAdvance ? "⚡ 自动切题" : "🖐 手动讲评";
+      $("btn-toggle-auto").classList.toggle("active", appState.autoAdvance);
+      document.querySelectorAll("#seg-advance .seg-btn").forEach((b) => {
+        b.classList.toggle("active", (b.dataset.advance === "auto") === appState.autoAdvance);
+      });
+    }
+
+    function updatePresetUI() {
+      const c = appState.selectedCount;
+      const preset = FIXED_PRESETS[c];
+      document.querySelectorAll("#count-grid .count-card").forEach((card) => {
+        card.classList.toggle("selected", Number(card.dataset.count) === c);
+      });
+      $("preset-summary-text").innerHTML = `<strong>当前已选 ${c} 题（${preset.label}）：</strong>${preset.desc}`;
+      $("btn-inline-preview").textContent = `查看这 ${c} 道固定题目 →`;
+      $("btn-start-match").innerHTML = `<span>开始 ${c} 题拳皇对决（${preset.maxHp} 血）</span><span>→</span>`;
+    }
+
+    function renderFighterHud(pid, shakeBar = false) {
+      const f = appState[pid];
+      const maxHp = appState.maxHp;
+      const pct = Math.max(0, (f.hp / maxHp) * 100);
+
+      $(`hud-${pid}-hp-text`).textContent = `HP ${f.hp} / ${maxHp}`;
+      const fill = $(`hp-fill-${pid}`);
+      const trail = $(`hp-trail-${pid}`);
+      fill.style.width = `${pct}%`;
+      trail.style.width = `${pct}%`;
+
+      fill.classList.remove("hp-mid", "hp-low");
+      if (pct <= 25) fill.classList.add("hp-low");
+      else if (pct <= 45) fill.classList.add("hp-mid");
+
+      if (shakeBar) {
+        const bar = $(`hp-bar-${pid}`);
+        bar.classList.remove("shake-bar");
+        void bar.offsetWidth;
+        bar.classList.add("shake-bar");
+      }
+
+      // 渲染 3 颗能量豆
+      for (let i = 1; i <= 3; i++) {
+        $(`${pid}-bean-${i}`).classList.toggle("filled", f.beans >= i);
+      }
+      const bText = $(`${pid}-bean-text`);
+      if (f.beans >= 3) {
+        bText.textContent = "MAX 必杀发动!";
+        bText.classList.add("ready");
+      } else if (f.beans === 2) {
+        bText.textContent = "2 / 3 差1豆开大!";
+        bText.classList.remove("ready");
+      } else {
+        bText.textContent = `${f.beans} / 3 必杀`;
+        bText.classList.remove("ready");
+      }
+    }
+
+    function resetStageVisuals() {
+      const stage = $("kof-stage");
+      stage.classList.remove("shake-light", "shake-heavy");
+
+      ["p1", "p2"].forEach((pid) => {
+        const actor = $(`actor-${pid}`);
+        actor.className = "fighter-actor idle";
+        const dmg = $(`dmg-${pid}`);
+        dmg.className = `dmg-pop ${pid === "p1" ? "left" : "right"}`;
+        dmg.textContent = "";
+      });
+
+      $("actor-teacher").className = "teacher-actor";
+      $("roast-bubble").className = "roast-bubble";
+      $("callout-banner").className = "callout-banner";
+      $("dual-wave").className = "dual-wave";
+      $("ult-beam").className = "ult-beam";
+      $("hit-spark").setAttribute("class", "hit-spark");
+      $("hit-spark-2").setAttribute("class", "hit-spark");
+      $("ult-cutin").className = "ult-cutin";
+      $("ko-overlay").className = "ko-overlay";
+    }
+
+    /* =========================================================================
+       5. 赛前事件绑定与题单预览弹窗
+    ========================================================================= */
+    $("count-grid").addEventListener("click", (e) => {
+      const card = e.target.closest(".count-card");
+      if (!card) return;
+      appState.selectedCount = Number(card.dataset.count);
+      updatePresetUI();
+      SoundFX.lock();
+    });
+
+    $("seg-advance").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      appState.autoAdvance = btn.dataset.advance === "auto";
+      updateAdvanceUI();
+    });
+
+    $("seg-timer").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      appState.timePerQuestion = Number(btn.dataset.timer);
+      document.querySelectorAll("#seg-timer .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+
+    $("btn-lobby-sound").addEventListener("click", () => { appState.soundOn = !appState.soundOn; updateSoundUI(); });
+    $("btn-battle-sound").addEventListener("click", () => { appState.soundOn = !appState.soundOn; updateSoundUI(); });
+    $("btn-lobby-fs").addEventListener("click", toggleFullscreen);
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function openPreviewModal(initialCount) {
+      appState.previewTab = initialCount || appState.selectedCount;
+      renderPreviewModal();
+      $("modal-preview").classList.add("open");
+    }
+
+    function renderPreviewModal() {
+      const count = appState.previewTab;
+      const preset = FIXED_PRESETS[count];
+      const list = getFixedQuestions(count);
+
+      document.querySelectorAll("#preview-tabs .tab-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.tab) === count);
+      });
+      $("modal-preview-title").textContent = `${count} 题固定赛题预览（${preset.label} · 初始 ${preset.maxHp} 血 · 绝不随机）`;
+      $("btn-toggle-ans").textContent = appState.previewShowAns ? "👁 隐藏答案" : "👁 显示答案";
+      $("btn-apply-preview-count").textContent = `采用这 ${count} 题（${preset.maxHp}血）准备开战`;
+
+      $("preview-list").innerHTML = list.map((q, idx) => {
+        const optsHtml = q.options.map((opt, oi) => {
+          const isAns = appState.previewShowAns && oi === q.answer;
+          return `<div class="${isAns ? "correct-opt" : ""}">${LETTERS[oi]}. ${opt}${isAns ? " ✓" : ""}</div>`;
+        }).join("");
+        const extra = appState.previewShowAns
+          ? `<div class="preview-exp">💡 速评：${q.explain}</div><div class="preview-roast">👩‍🏫 双错吐槽：“${q.roast}”</div>`
+          : "";
+        return `
+          <div class="preview-item">
+            <div class="preview-q-title">第 ${idx + 1} 题 <span style="font-size:12px;color:var(--p1-bright);">[${q.topic}]</span>：${q.stem}</div>
+            <div class="preview-opts">${optsHtml}</div>
+            ${extra}
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("btn-lobby-preview").addEventListener("click", () => openPreviewModal(appState.selectedCount));
+    $("btn-inline-preview").addEventListener("click", () => openPreviewModal(appState.selectedCount));
+    $("btn-close-preview").addEventListener("click", () => $("modal-preview").classList.remove("open"));
+    $("preview-tabs").addEventListener("click", (e) => {
+      const b = e.target.closest(".tab-btn");
+      if (!b) return;
+      appState.previewTab = Number(b.dataset.tab);
+      renderPreviewModal();
+    });
+    $("btn-toggle-ans").addEventListener("click", () => { appState.previewShowAns = !appState.previewShowAns; renderPreviewModal(); });
+    $("btn-apply-preview-count").addEventListener("click", () => {
+      appState.selectedCount = appState.previewTab;
+      updatePresetUI();
+      $("modal-preview").classList.remove("open");
+    });
+
+    /* =========================================================================
+       6. 对战主流程与回合加载
+    ========================================================================= */
+    $("btn-start-match").addEventListener("click", () => startMatch(appState.selectedCount));
+
+    function startMatch(count) {
+      clearAllTimers();
+      const preset = FIXED_PRESETS[count] || FIXED_PRESETS[10];
+      appState.maxHp = preset.maxHp;
+      appState.questions = getFixedQuestions(count);
+      appState.qIndex = 0;
+      appState.paused = false;
+      appState.koWinner = null;
+      appState.p1Name = ($("input-p1").value || "").trim() || "蓝帽探险雪王";
+      appState.p2Name = ($("input-p2").value || "").trim() || "红冠甜筒雪王";
+      appState.p1 = createFighter(appState.maxHp);
+      appState.p2 = createFighter(appState.maxHp);
+      appState.history = [];
+
+      $("hud-p1-name").textContent = appState.p1Name;
+      $("hud-p2-name").textContent = appState.p2Name;
+      $("pad-p1-name").textContent = appState.p1Name;
+      $("pad-p2-name").textContent = appState.p2Name;
+
+      renderFighterHud("p1");
+      renderFighterHud("p2");
+      showScreen("battle");
+      SoundFX.start();
+      loadQuestion(0);
+    }
+
+    function loadQuestion(index) {
+      clearAllTimers();
+      resetStageVisuals();
+      appState.qIndex = index;
+      appState.phase = "answering";
+      appState.paused = false;
+
+      const q = appState.questions[index];
+      const total = appState.questions.length;
+
+      $("hud-progress").textContent = `第 ${index + 1} / ${total} 题`;
+      $("q-round-tag").textContent = `第 ${index + 1} 题 · 选址对决`;
+      $("q-stem").innerHTML = formatStemHtml(q.stem);
+      $("explain-strip").classList.remove("show");
+
+      // 上方渲染全班无遮挡 2x2 选项卡片（固定选项顺序，无剧透标签）
+      $("display-options").innerHTML = q.options.map((opt, oi) => `
+        <div class="disp-opt" data-opt="${oi}">
+          <span class="disp-letter">${LETTERS[oi]}</span>
+          <span class="disp-text">${opt}</span>
+          <span class="disp-picks"></span>
+        </div>
+      `).join("");
+
+      // 重置底部两列 ABCD 按钮
+      ["p1", "p2"].forEach((pid) => {
+        appState[pid].choice = null;
+        appState[pid].lockTs = 0;
+        appState[pid].locked = false;
+        $(`veil-${pid}`).classList.remove("show");
+        $(`pad-${pid}-status`).textContent = "请按字母";
+        $(`pad-${pid}-status`).className = "pad-status";
+        document.querySelectorAll(`#pad-${pid}-row .pad-btn`).forEach((btn) => {
+          btn.disabled = false;
+          btn.className = "pad-btn";
+        });
+      });
+
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      const limitSec = appState.timePerQuestion;
+      const timerEl = $("hud-timer");
+      const barFill = $("timer-bar-fill");
+
+      if (limitSec <= 0) {
+        timerEl.textContent = "∞";
+        timerEl.className = "kof-timer num";
+        barFill.style.width = "100%";
+        barFill.className = "timer-bar-fill";
+        return;
+      }
+
+      appState.timeLeftMs = limitSec * 1000;
+      appState.lastTickSec = limitSec;
+      appState.lastFrameTs = performance.now();
+      updateTimerUI(limitSec * 1000, limitSec * 1000);
+
+      function step(now) {
+        if (appState.phase !== "answering") return;
+        if (!appState.paused) {
+          appState.timeLeftMs = Math.max(0, appState.timeLeftMs - (now - appState.lastFrameTs));
+          const secCeil = Math.ceil(appState.timeLeftMs / 1000);
+          if (secCeil !== appState.lastTickSec && secCeil <= 5 && secCeil > 0) SoundFX.tick();
+          appState.lastTickSec = secCeil;
+          updateTimerUI(appState.timeLeftMs, limitSec * 1000);
+          if (appState.timeLeftMs <= 0) {
+            resolveRound();
+            return;
+          }
+        }
+        appState.lastFrameTs = now;
+        appState.timerRaf = requestAnimationFrame(step);
+      }
+      appState.timerRaf = requestAnimationFrame(step);
+    }
+
+    function updateTimerUI(leftMs, totalMs) {
+      const sec = Math.ceil(leftMs / 1000);
+      const pct = Math.max(0, (leftMs / totalMs) * 100);
+      const el = $("hud-timer");
+      const bar = $("timer-bar-fill");
+      el.textContent = sec;
+      bar.style.width = `${pct}%`;
+      el.classList.toggle("urgent", sec <= 5);
+      bar.classList.toggle("urgent", sec <= 5);
+    }
+
+    /* 底部双列多点触控处理（pointerdown 支持双人毫秒级同步落子！） */
+    function handlePadSelect(pid, optIdx) {
+      if (appState.phase !== "answering" || appState.paused) return;
+      const f = appState[pid];
+      if (f.locked) return;
+
+      f.choice = optIdx;
+      f.locked = true;
+      f.lockTs = performance.now();
+      SoundFX.lock();
+
+      document.querySelectorAll(`#pad-${pid}-row .pad-btn`).forEach((b) => (b.disabled = true));
+      $(`pad-${pid}-status`).textContent = "已锁定 ✓";
+      $(`pad-${pid}-status`).className = "pad-status locked";
+
+      if (appState.p1.locked && appState.p2.locked) {
+        resolveRound();
+      } else {
+        $(`veil-${pid}`).classList.add("show");
+      }
+    }
+
+    ["p1", "p2"].forEach((pid) => {
+      $(`pad-${pid}-row`).addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest(".pad-btn");
+        if (!btn || btn.disabled) return;
+        e.preventDefault();
+        handlePadSelect(pid, Number(btn.dataset.opt));
+      });
+    });
+
+    /* =========================================================================
+       7. 拳皇战斗结算与动作编排引擎
+       规则：
+       - 都答错(含双超时)：170cm黑风衣小王老师空降中央吐槽，教鞭双杀两边各 -10 血
+       - 都答对：相差 ≤50ms 触发 CLASH 弹刀(互不扣血)；否则先手者抢攻 -10 血(不攒豆)
+       - 一方对一方错/超时：答对者普攻 -10 血 + 攒 1 豆；若满 3 豆立即追加专属必杀 -40 血（当回合合计 -50，豆清零）
+       - 血量归零即触发 K.O.! 进入颁奖台！
+    ========================================================================= */
+    function applyDamage(targetPid, amount) {
+      const f = appState[targetPid];
+      f.hp = Math.max(0, f.hp - amount);
+      renderFighterHud(targetPid, true);
+    }
+
+    function showDmgPop(targetPid, text, isUlt = false) {
+      const el = $(`dmg-${targetPid}`);
+      el.className = `dmg-pop ${targetPid === "p1" ? "left" : "right"}`;
+      el.textContent = text;
+      void el.offsetWidth;
+      el.classList.add(isUlt ? "show-ult" : "show-normal");
+    }
+
+    function showSpark(pos, id = "hit-spark") {
+      const sp = $(id);
+      sp.setAttribute("class", `hit-spark ${pos}`);
+      void sp.getBoundingClientRect();
+      sp.setAttribute("class", `hit-spark ${pos} burst`);
+    }
+
+    function showCallout(text, styleClass) {
+      const el = $("callout-banner");
+      el.className = "callout-banner";
+      el.textContent = text;
+      void el.offsetWidth;
+      el.classList.add(styleClass, "show");
+    }
+
+    function shakeStage(heavy = false) {
+      const st = $("kof-stage");
+      st.classList.remove("shake-light", "shake-heavy");
+      void st.offsetWidth;
+      st.classList.add(heavy ? "shake-heavy" : "shake-light");
+    }
+
+    function highlightBoardAnswers(q, p1Ok, p2Ok) {
+      // 上方 2x2 全班选项标出正确答案 + 双方所选徽章
+      document.querySelectorAll("#display-options .disp-opt").forEach((card) => {
+        const oi = Number(card.dataset.opt);
+        const picks = [];
+        if (appState.p1.choice === oi) picks.push(`<span class="pick-chip c1">蓝选</span>`);
+        if (appState.p2.choice === oi) picks.push(`<span class="pick-chip c2">红选</span>`);
+        card.querySelector(".disp-picks").innerHTML = picks.join("");
+
+        if (oi === q.answer) card.classList.add("is-correct");
+        else if (appState.p1.choice === oi || appState.p2.choice === oi) card.classList.add("is-wrong-pick");
+        else card.classList.add("is-dim");
+      });
+
+      // 底部按钮高亮对错并揭开防偷看遮罩
+      ["p1", "p2"].forEach((pid) => {
+        const f = appState[pid];
+        const ok = pid === "p1" ? p1Ok : p2Ok;
+        $(`veil-${pid}`).classList.remove("show");
+        document.querySelectorAll(`#pad-${pid}-row .pad-btn`).forEach((btn) => {
+          const oi = Number(btn.dataset.opt);
+          btn.disabled = true;
+          if (oi === q.answer) btn.classList.add("is-correct");
+          else if (oi === f.choice) btn.classList.add("is-wrong");
+          else btn.classList.add("is-dim");
+        });
+        const st = $(`pad-${pid}-status`);
+        if (ok) { st.textContent = "答对了 ✓"; st.className = "pad-status ok"; }
+        else { st.textContent = f.choice === null ? "超时" : "答错了 ✕"; st.className = "pad-status err"; }
+      });
+    }
+
+    function resolveRound() {
+      if (appState.phase !== "answering") return;
+      clearAllTimers();
+      appState.phase = "animating";
+
+      const q = appState.questions[appState.qIndex];
+      const p1Ok = appState.p1.choice === q.answer;
+      const p2Ok = appState.p2.choice === q.answer;
+
+      if (p1Ok) appState.p1.correct += 1;
+      if (p2Ok) appState.p2.correct += 1;
+
+      highlightBoardAnswers(q, p1Ok, p2Ok);
+
+      appState.history.push({
+        order: appState.qIndex + 1,
+        question: q,
+        p1Choice: appState.p1.choice,
+        p2Choice: appState.p2.choice,
+        p1Ok,
+        p2Ok
+      });
+
+      // 分发 4 种拳皇战斗演出
+      if (!p1Ok && !p2Ok) {
+        // ① 双方都答错（或双超时）→ 170cm 黑风衣小王老师空降吐槽，两边各 -10
+        runTeacherPunishSequence(q);
+      } else if (p1Ok && p2Ok) {
+        // ② 双方都答对 → 判断 ≤50ms 弹刀还是先手抢攻 -10（不攒豆）
+        const diff = appState.p1.lockTs - appState.p2.lockTs;
+        if (Math.abs(diff) <= CLASH_THRESHOLD_MS) {
+          runClashSequence(q);
+        } else {
+          const attacker = diff < 0 ? "p1" : "p2";
+          const defender = attacker === "p1" ? "p2" : "p1";
+          runSingleHitSequence(q, attacker, defender, false, true);
+        }
+      } else {
+        // ③ 单方答对、另一方答错或超时 → 普攻 -10 + 攒 1 豆（满 3 豆触发必杀额外 -40！）
+        const attacker = p1Ok ? "p1" : "p2";
+        const defender = p1Ok ? "p2" : "p1";
+        runSingleHitSequence(q, attacker, defender, true, false);
+      }
+    }
+
+    /* 演出 A：双方都错 → 小王老师空降双杀 */
+    function runTeacherPunishSequence(q) {
+      const teacher = $("actor-teacher");
+      const bubble = $("roast-bubble");
+
+      SoundFX.teacherWhistle();
+      teacher.classList.add("show");
+      bubble.innerHTML = `<span class="roast-speaker">小王老师</span>“${q.roast}”`;
+      schedule(() => bubble.classList.add("show"), 160);
+
+      // 挥教鞭 + 双侧金光冲击波 + 左右同时爆花命中各 -10
+      schedule(() => {
+        teacher.classList.add("whip-attack");
+        $("dual-wave").classList.add("fire");
+        shakeStage(false);
+        showSpark("left", "hit-spark");
+        showSpark("right", "hit-spark-2");
+        $("actor-p1").classList.remove("idle");
+        $("actor-p2").classList.remove("idle");
+        $("actor-p1").classList.add("hit-recoil");
+        $("actor-p2").classList.add("hit-recoil");
+        applyDamage("p1", 10);
+        applyDamage("p2", 10);
+        showDmgPop("p1", "-10");
+        showDmgPop("p2", "-10");
+      }, 480);
+
+      schedule(() => {
+        if (appState.p1.hp > 0) $("actor-p1").className = "fighter-actor idle";
+        if (appState.p2.hp > 0) $("actor-p2").className = "fighter-actor idle";
+        finishRoundSequence(q, 1050);
+      }, 960);
+    }
+
+    /* 演出 B：≤50ms CLASH 对拳弹刀！ */
+    function runClashSequence(q) {
+      $("actor-p1").classList.remove("idle");
+      $("actor-p2").classList.remove("idle");
+      $("actor-p1").classList.add("dash-clash");
+      $("actor-p2").classList.add("dash-clash");
+
+      schedule(() => {
+        SoundFX.clash();
+        shakeStage(false);
+        showSpark("center");
+        showCallout("⚡ CLASH · 旗鼓相当！互不扣血！", "clash");
+      }, 210);
+
+      schedule(() => {
+        $("actor-p1").className = "fighter-actor idle";
+        $("actor-p2").className = "fighter-actor idle";
+        finishRoundSequence(q, 700);
+      }, 680);
+    }
+
+    /* 演出 C：单方抢攻或压制攒豆（+ 满 3 豆自动连招必杀技 -40！） */
+    function runSingleHitSequence(q, attackerPid, defenderPid, gainBean, isSpeedDuel) {
+      const atkEl = $(`actor-${attackerPid}`);
+      const defEl = $(`actor-${defenderPid}`);
+      const atkName = attackerPid === "p1" ? appState.p1Name : appState.p2Name;
+      const atkColor = attackerPid === "p1" ? "blue" : "red";
+      const sparkPos = defenderPid === "p1" ? "left" : "right";
+
+      appState[attackerPid].hits += 1;
+
+      if (isSpeedDuel) {
+        showCallout(`⚡ ${atkName} 先手抢攻！（不攒豆）`, atkColor);
+      } else {
+        appState[attackerPid].beans += 1;
+        SoundFX.beanCharge(appState[attackerPid].beans);
+        renderFighterHud(attackerPid, false);
+        showCallout(`★ ${atkName} 压制命中！能量豆 +1`, atkColor);
+      }
+
+      // 第一段：冲刺普攻 -10
+      atkEl.classList.remove("idle");
+      atkEl.classList.add("dash-attack");
+
+      schedule(() => {
+        SoundFX.hit();
+        shakeStage(false);
+        showSpark(sparkPos);
+        defEl.classList.remove("idle");
+        defEl.classList.add("hit-recoil");
+        applyDamage(defenderPid, 10);
+        showDmgPop(defenderPid, "-10");
+      }, 220);
+
+      // 判断是否刚攒满 3 豆且对方尚未归零 → 立刻衔接必杀技额外 -40！
+      const triggerUlt = gainBean && appState[attackerPid].beans >= 3;
+
+      schedule(() => {
+        atkEl.className = "fighter-actor idle";
+        if (appState[defenderPid].hp > 0) defEl.className = "fighter-actor idle";
+
+        if (triggerUlt && appState[defenderPid].hp > 0) {
+          runUltimateSequence(q, attackerPid, defenderPid);
+        } else {
+          if (triggerUlt) {
+            appState[attackerPid].beans = 0;
+            renderFighterHud(attackerPid, false);
+          }
+          finishRoundSequence(q, 520);
+        }
+      }, 650);
+    }
+
+    /* 演出 D：KOF 满 3 豆专属必杀技（Beat1 黑底切屏特写 → Beat2 全亮满屏必杀光束 + -40 暴击！） */
+    function runUltimateSequence(q, attackerPid, defenderPid) {
+      const defEl = $(`actor-${defenderPid}`);
+      const cutin = $("ult-cutin");
+      const beam = $("ult-beam");
+      const isBlue = attackerPid === "p1";
+
+      appState[attackerPid].ults += 1;
+      $("ult-name").textContent = isBlue ? "全球选址 · 冰封连斩！" : "雪王霸屏 · 甜蜜重击！";
+      cutin.className = `ult-cutin ${isBlue ? "blue" : "red"} active`;
+      SoundFX.ultimate();
+
+      // Beat 2: 切屏结束瞬间放出全亮必杀光束 + 强震 + -40 巨型飘字！
+      schedule(() => {
+        cutin.className = "ult-cutin";
+        beam.className = `ult-beam ${isBlue ? "from-left" : "from-right"} fire`;
+        shakeStage(true);
+        showSpark(defenderPid === "p1" ? "left" : "right");
+        defEl.classList.remove("idle");
+        defEl.classList.add("hit-heavy");
+        applyDamage(defenderPid, 40);
+        showDmgPop(defenderPid, "-40 必杀!", true);
+
+        appState[attackerPid].beans = 0;
+        renderFighterHud(attackerPid, false);
+      }, 780);
+
+      schedule(() => {
+        beam.className = "ult-beam";
+        if (appState[defenderPid].hp > 0) defEl.className = "fighter-actor idle";
+        finishRoundSequence(q, 520);
+      }, 1520);
+    }
+
+    /* 演出结束：判定是否 K.O.，否则展示速评与下一题 */
+    function finishRoundSequence(q, extraWaitMs) {
+      const p1Dead = appState.p1.hp <= 0;
+      const p2Dead = appState.p2.hp <= 0;
+
+      if (p1Dead || p2Dead) {
+        // 触发 K.O.!
+        if (p1Dead && p2Dead) {
+          appState.koWinner = "draw";
+          $("actor-p1").className = "fighter-actor state-ko";
+          $("actor-p2").className = "fighter-actor state-ko";
+        } else if (p1Dead) {
+          appState.koWinner = "p2";
+          $("actor-p1").className = "fighter-actor state-ko";
+          $("actor-p2").className = "fighter-actor state-victory";
+        } else {
+          appState.koWinner = "p1";
+          $("actor-p2").className = "fighter-actor state-ko";
+          $("actor-p1").className = "fighter-actor state-victory";
+        }
+
+        $("ko-overlay").classList.add("show");
+        SoundFX.ko();
+
+        schedule(() => {
+          finishMatch(true);
+        }, 1500);
+        return;
+      }
+
+      // 无人 K.O. → 显示紧凑速评并按自动/手动切题
+      appState.phase = "revealed";
+      const isLast = appState.qIndex === appState.questions.length - 1;
+      $("explain-text").innerHTML = `<strong>正确答案 ${LETTERS[q.answer]}</strong>｜${q.explain}`;
+      $("btn-next-q").textContent = isLast ? "查看雪王颁奖结果 →" : "下一题 →";
+      $("explain-strip").classList.add("show");
+
+      if (appState.autoAdvance) {
+        $("btn-hold-explain").style.display = "inline-flex";
+        schedule(() => {
+          if (appState.phase === "revealed" && !appState.paused) goNextQuestion();
+        }, 1800 + (extraWaitMs > 800 ? 700 : 0));
+      } else {
+        $("btn-hold-explain").style.display = "none";
+      }
+    }
+
+    function goNextQuestion() {
+      clearAllTimers();
+      if (appState.qIndex + 1 < appState.questions.length) {
+        loadQuestion(appState.qIndex + 1);
+      } else {
+        finishMatch(false);
+      }
+    }
+
+    /* =========================================================================
+       8. 教师控场与键盘快捷键
+    ========================================================================= */
+    $("btn-next-q").addEventListener("click", goNextQuestion);
+
+    $("btn-hold-explain").addEventListener("click", () => {
+      appState.pendingTimers.forEach((id) => clearTimeout(id));
+      appState.pendingTimers = [];
+      $("btn-hold-explain").style.display = "none";
+    });
+
+    $("btn-toggle-auto").addEventListener("click", () => {
+      appState.autoAdvance = !appState.autoAdvance;
+      updateAdvanceUI();
+      if (!appState.autoAdvance) {
+        appState.pendingTimers.forEach((id) => clearTimeout(id));
+        appState.pendingTimers = [];
+        $("btn-hold-explain").style.display = "none";
+      }
+    });
+
+    function togglePause() {
+      if (appState.phase !== "answering" && appState.phase !== "revealed") return;
+      appState.paused = !appState.paused;
+      if (appState.paused) {
+        appState.pendingTimers.forEach((id) => clearTimeout(id));
+        appState.pendingTimers = [];
+        $("modal-pause").classList.add("open");
+      } else {
+        appState.lastFrameTs = performance.now();
+        $("modal-pause").classList.remove("open");
+      }
+    }
+
+    $("btn-pause").addEventListener("click", togglePause);
+    $("btn-resume").addEventListener("click", togglePause);
+
+    $("btn-early-end").addEventListener("click", () => {
+      appState.paused = true;
+      appState.pendingTimers.forEach((id) => clearTimeout(id));
+      appState.pendingTimers = [];
+      $("early-desc").textContent = `当前已完成 ${appState.history.length} / ${appState.questions.length} 题，确定按现有剩余血量立即进入颁奖台吗？`;
+      $("modal-early").classList.add("open");
+    });
+
+    $("btn-cancel-early").addEventListener("click", () => {
+      $("modal-early").classList.remove("open");
+      appState.paused = false;
+      appState.lastFrameTs = performance.now();
+    });
+
+    $("btn-confirm-early").addEventListener("click", () => {
+      $("modal-early").classList.remove("open");
+      finishMatch(false);
+    });
+
+    $("btn-back-lobby").addEventListener("click", () => {
+      clearAllTimers();
+      appState.phase = "lobby";
+      showScreen("lobby");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      const key = e.key.toLowerCase();
+
+      if (e.code === "Escape") {
+        if ($("modal-preview").classList.contains("open")) { $("modal-preview").classList.remove("open"); return; }
+        if ($("modal-early").classList.contains("open")) {
+          $("modal-early").classList.remove("open");
+          appState.paused = false;
+          appState.lastFrameTs = performance.now();
+          return;
+        }
+        if (appState.phase === "answering" || appState.phase === "revealed") togglePause();
+        return;
+      }
+
+      if (key === "f" && !e.ctrlKey && !e.metaKey) { toggleFullscreen(); return; }
+
+      if (appState.phase === "answering") {
+        if (appState.paused) return;
+        if (e.code === "Digit1") handlePadSelect("p1", 0);
+        else if (e.code === "Digit2") handlePadSelect("p1", 1);
+        else if (e.code === "Digit3") handlePadSelect("p1", 2);
+        else if (e.code === "Digit4") handlePadSelect("p1", 3);
+        else if (e.code === "KeyU" || e.code === "Digit7" || e.code === "Numpad1") handlePadSelect("p2", 0);
+        else if (e.code === "KeyI" || e.code === "Digit8" || e.code === "Numpad2") handlePadSelect("p2", 1);
+        else if (e.code === "KeyO" || e.code === "Digit9" || e.code === "Numpad3") handlePadSelect("p2", 2);
+        else if (e.code === "KeyP" || e.code === "Digit0" || e.code === "Numpad4") handlePadSelect("p2", 3);
+        else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); resolveRound(); }
+      } else if (appState.phase === "revealed") {
+        if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); goNextQuestion(); }
+      }
+    });
+
+    /* =========================================================================
+       9. 颁奖台结算与错题复盘 + 彩带特效
+    ========================================================================= */
+    function finishMatch(endedByKo) {
+      clearAllTimers();
+      appState.phase = "result";
+      appState.paused = false;
+
+      const done = appState.history.length;
+      const total = appState.questions.length;
+      const p1 = appState.p1;
+      const p2 = appState.p2;
+
+      const c1 = $("stat-card-p1");
+      const c2 = $("stat-card-p2");
+      c1.classList.remove("champion");
+      c2.classList.remove("champion");
+
+      $("winner-eyebrow").textContent = endedByKo
+        ? "★ K.O. 终结决胜 · 蜜雪冰城总部选址督导颁奖台 ★"
+        : "★ 血量判定决胜 · 蜜雪冰城总部选址督导颁奖台 ★";
+
+      if (p1.hp > p2.hp) {
+        $("winner-title").textContent = `🏆 ${appState.p1Name} 荣获「雪王认可奖」！`;
+        c1.classList.add("champion");
+      } else if (p2.hp > p1.hp) {
+        $("winner-title").textContent = `🏆 ${appState.p2Name} 荣获「雪王认可奖」！`;
+        c2.classList.add("champion");
+      } else {
+        $("winner-title").textContent = `🤝 势均力敌 · 双双荣获「雪王认可奖」！`;
+        c1.classList.add("champion");
+        c2.classList.add("champion");
+      }
+
+      $("winner-sub").textContent = `本场完成 ${done} / ${total} 题（初始 ${appState.maxHp} 血 · ${FIXED_PRESETS[total].label}）· 商业看热闹，地理看门道！`;
+
+      const fillStat = (pid, name, f) => {
+        const pct = done > 0 ? Math.round((f.correct / done) * 100) : 0;
+        $(`res-${pid}-name`).textContent = name;
+        $(`res-${pid}-hp`).textContent = `${f.hp} / ${appState.maxHp} HP`;
+        $(`res-${pid}-acc`).textContent = `${f.correct}/${done} (${pct}%)`;
+        $(`res-${pid}-ult`).textContent = `${f.ults} 次`;
+        $(`res-${pid}-hits`).textContent = `${f.hits} 次`;
+      };
+      fillStat("p1", appState.p1Name, p1);
+      fillStat("p2", appState.p2Name, p2);
+
+      const missed = appState.history.filter((m) => !m.p1Ok || !m.p2Ok);
+      const listEl = $("review-list");
+      if (done === 0) {
+        $("review-heading").textContent = "本场复盘";
+        listEl.innerHTML = `<div class="review-item" style="text-align:center;color:var(--text-sub);font-weight:700;">尚未作答，随时可重新开战。</div>`;
+      } else if (missed.length === 0) {
+        $("review-heading").textContent = "🎉 本场错题速览（零错题满分！）";
+        listEl.innerHTML = `<div class="review-item" style="text-align:center;color:var(--ok);font-weight:800;">两位同学全程零失误，地理基本功满分过关！</div>`;
+      } else {
+        $("review-heading").textContent = `本场错题速览（共 ${missed.length} 题有失误）`;
+        listEl.innerHTML = missed.map((m) => {
+          const tags = [
+            !m.p1Ok ? `<span class="miss-tag m1">${appState.p1Name}失误</span>` : "",
+            !m.p2Ok ? `<span class="miss-tag m2">${appState.p2Name}失误</span>` : ""
+          ].join("");
+          return `
+            <div class="review-item">
+              <div class="review-q-row">
+                <span>第 ${m.order} 题：${m.question.stem}</span>
+                <span class="miss-tags">${tags}</span>
+              </div>
+              <div class="review-ans">正确答案：${LETTERS[m.question.answer]}. ${m.question.options[m.question.answer]}</div>
+              <div class="review-exp">速评：${m.question.explain}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      showScreen("result");
+      if (!endedByKo) SoundFX.victory();
+      launchConfetti();
+    }
+
+    $("btn-replay-same").addEventListener("click", () => startMatch(appState.selectedCount));
+    $("btn-go-lobby").addEventListener("click", () => { appState.phase = "lobby"; showScreen("lobby"); });
+
+    function launchConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = $("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#E11D48", "#1E3A8A", "#F59E0B", "#15803D", "#2563EB", "#FB7185"];
+      const pieces = Array.from({ length: 95 }, (_, i) => ({
+        x: (canvas.width / 95) * i,
+        y: -20 - (i % 12) * 18,
+        w: 8 + (i % 6),
+        h: 5 + (i % 4),
+        vx: ((i % 7) - 3) * 0.9,
+        vy: 3.2 + (i % 5) * 0.85,
+        rot: (i * 23) % 360,
+        vrot: ((i % 5) - 2) * 4,
+        color: colors[i % colors.length]
+      }));
+      const start = performance.now();
+      function draw(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (elapsed > 3600) return;
+        ctx.globalAlpha = elapsed > 2800 ? Math.max(0, 1 - (elapsed - 2800) / 800) : 1;
+        pieces.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    updatePresetUI();
+    updateSoundUI();
+    updateAdvanceUI();
+  </script>
+</body>
+</html>
